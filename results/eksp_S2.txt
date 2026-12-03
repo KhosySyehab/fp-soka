@@ -1,0 +1,81 @@
+45 run baru (3 solver × 3 instance × 5 seed, sisanya dari cache), paralel=1
+[1/45] kalibra_r1           P-G-T seed=1  OK   F=1.1235  FE=1500/1500  10.2s  (10s total)
+[2/45] kalibra_r1           P-G-T seed=2  OK   F=1.1445  FE=1500/1500  10.2s  (20s total)
+[3/45] kalibra_r1           P-G-T seed=3  OK   F=1.184  FE=1500/1500  10.2s  (31s total)
+[4/45] kalibra_r1           P-G-T seed=4  OK   F=1.1114  FE=1500/1500  10.3s  (41s total)
+[5/45] kalibra_r1           P-G-T seed=5  OK   F=1.1459  FE=1500/1500  10.2s  (51s total)
+[6/45] kalibra_r1           P-G-N seed=1  OK   F=1.1704  FE=7106/12000  37.6s  (89s total)
+[7/45] kalibra_r1           P-G-N seed=2  OK   F=1.1553  FE=7327/12000  37.6s  (126s total)
+[8/45] kalibra_r1           P-G-N seed=3  OK   F=1.2134  FE=7079/12000  37.6s  (164s total)
+[9/45] kalibra_r1           P-G-N seed=4  OK   F=1.1714  FE=7205/12000  37.6s  (201s total)
+[10/45] kalibra_r1           P-G-N seed=5  OK   F=1.1931  FE=7125/12000  37.6s  (239s total)
+[11/45] kalibra_r1           P-R-N seed=1  OK   F=0.9396  FE=8948/16000  60.1s  (299s total)
+[12/45] kalibra_r1           P-R-N seed=2  OK   F=1.0024  FE=8454/16000  60.1s  (359s total)
+[13/45] kalibra_r1           P-R-N seed=3  OK   F=0.9309  FE=8717/16000  60.1s  (419s total)
+[14/45] kalibra_r1           P-R-N seed=4  OK   F=0.9851  FE=8681/16000  60.1s  (480s total)
+[15/45] kalibra_r1           P-R-N seed=5  OK   F=0.9365  FE=8794/16000  60.2s  (540s total)
+[16/45] kalibra_r4           P-G-T seed=1  OK   F=1.1354  FE=1500/1500  10.1s  (550s total)
+[17/45] kalibra_r4           P-G-T seed=2  OK   F=1.1354  FE=1500/1500  10.1s  (560s total)
+[18/45] kalibra_r4           P-G-T seed=3  OK   F=1.1203  FE=1500/1500  10.2s  (570s total)
+[19/45] kalibra_r4           P-G-T seed=4  OK   F=1.1553  FE=1500/1500  10.2s  (580s total)
+[20/45] kalibra_r4           P-G-T seed=5  OK   F=1.142  FE=1500/1500  10.2s  (590s total)
+[21/45] kalibra_r4           P-G-N seed=1  OK   F=1.1344  FE=7008/12000  37.6s  (628s total)
+[22/45] kalibra_r4           P-G-N seed=2  OK   F=1.1715  FE=6642/12000  37.6s  (666s total)
+[23/45] kalibra_r4           P-G-N seed=3  OK   F=1.1694  FE=6920/12000  37.6s  (703s total)
+[24/45] kalibra_r4           P-G-N seed=4  OK   F=1.1702  FE=6931/12000  37.6s  (741s total)
+[25/45] kalibra_r4           P-G-N seed=5  OK   F=1.1373  FE=7035/12000  37.6s  (779s total)
+[26/45] kalibra_r4           P-R-N seed=1  OK   F=0.9425  FE=8969/16000  60.1s  (839s total)
+[27/45] kalibra_r4           P-R-N seed=2  OK   F=0.9554  FE=9060/16000  60.2s  (899s total)
+[28/45] kalibra_r4           P-R-N seed=3  OK   F=0.9561  FE=8657/16000  60.1s  (959s total)
+[29/45] kalibra_r4           P-R-N seed=4  OK   F=0.9408  FE=8640/16000  60.1s  (1019s total)
+[30/45] kalibra_r4           P-R-N seed=5  OK   F=0.9453  FE=8655/16000  60.1s  (1079s total)
+[31/45] kalibra_r4_sa35      P-G-T seed=1  OK   F=1.1774  FE=1500/1500  7.2s  (1086s total)
+[32/45] kalibra_r4_sa35      P-G-T seed=2  OK   F=1.1603  FE=1500/1500  7.3s  (1094s total)
+[33/45] kalibra_r4_sa35      P-G-T seed=3  OK   F=1.1285  FE=1500/1500  7.3s  (1101s total)
+[34/45] kalibra_r4_sa35      P-G-T seed=4  OK   F=1.1724  FE=1500/1500  7.2s  (1108s total)
+[35/45] kalibra_r4_sa35      P-G-T seed=5  OK   F=1.1524  FE=1500/1500  7.2s  (1115s total)
+[36/45] kalibra_r4_sa35      P-G-N seed=1  OK   F=1.1564  FE=8039/12000  37.6s  (1153s total)
+[37/45] kalibra_r4_sa35      P-G-N seed=2  OK   F=1.1765  FE=8030/12000  37.6s  (1191s total)
+[38/45] kalibra_r4_sa35      P-G-N seed=3  OK   F=1.1882  FE=8227/12000  37.6s  (1228s total)
+[39/45] kalibra_r4_sa35      P-G-N seed=4  OK   F=1.1605  FE=8029/12000  37.6s  (1266s total)
+[40/45] kalibra_r4_sa35      P-G-N seed=5  OK   F=1.1644  FE=7334/12000  37.6s  (1304s total)
+[41/45] kalibra_r4_sa35      P-R-N seed=1  OK   F=0.9349  FE=10132/16000  60.1s  (1364s total)
+[42/45] kalibra_r4_sa35      P-R-N seed=2  OK   F=0.9455  FE=10217/16000  60.1s  (1424s total)
+[43/45] kalibra_r4_sa35      P-R-N seed=3  OK   F=0.9422  FE=10020/16000  60.1s  (1484s total)
+[44/45] kalibra_r4_sa35      P-R-N seed=4  OK   F=0.928  FE=10338/16000  60.1s  (1544s total)
+[45/45] kalibra_r4_sa35      P-R-N seed=5  OK   F=0.9489  FE=10251/16000  60.1s  (1604s total)
+
+(disimpan: /home/khosy/playground/soka/fp-soka/results/summary.txt, /home/khosy/playground/soka/fp-soka/results/runs.csv, /home/khosy/playground/soka/fp-soka/results/cache.jsonl)
+====================================================================================================
+RINGKASAN (perkiraan dari public instance; nilai graded memakai 9 hidden instance)
+====================================================================================================
+solver                 Nilai Huruf      Q      S      E      K   lengkap  catatan
+kalibra_r4                82    AB   83.0   87.8   80.7   75.9   3/3      
+kalibra_r4_sa35           81    AB   81.8   86.8   77.9   74.3   3/3      
+kalibra_r1                78    AB   82.7   59.9   76.5   74.7   3/3      
+
+QUALITY (Q) per instance  [random 10 · heuristic 50 · GA 80 · BKS 100]
+solver                    P-G-T    P-G-N    P-R-N
+kalibra_r1                 83.3     79.2     85.5
+kalibra_r4                 85.3     79.7     84.1
+kalibra_r4_sa35            79.7     81.0     84.8
+
+COMPLIANCE (K) per instance  [random 0 · heuristic 50 · paling patuh 100]
+solver                    P-G-T    P-G-N    P-R-N
+kalibra_r1                 72.4     69.3     82.4
+kalibra_r4                 71.4     72.9     83.3
+kalibra_r4_sa35            71.3     69.6     82.2
+
+DETAIL per sel: fitness median | Q | S | E (Q@10/25/50%) | K | FE terpakai | task telat | wall max | status
+-- kalibra_r1
+   P-G-T   F=1.144    Q= 83.3 S= 63.0 E= 78.5 (71/79/83) K= 72.4 FE=100.0% telat=18   wall= 10.3s seed=5 
+   P-G-N   F=1.171    Q= 79.2 S= 72.9 E= 73.7 (71/75/79) K= 69.3 FE= 59.4% telat=48   wall= 37.6s seed=5 
+   P-R-N   F=0.9396   Q= 85.5 S= 43.7 E= 77.4 (77/78/85) K= 82.4 FE= 54.5% telat=54   wall= 60.2s seed=5 
+-- kalibra_r4
+   P-G-T   F=1.135    Q= 85.3 S= 89.0 E= 80.9 (80/82/84) K= 71.4 FE=100.0% telat=19   wall= 10.2s seed=5 
+   P-G-N   F=1.169    Q= 79.7 S= 78.5 E= 80.5 (78/79/80) K= 72.9 FE= 57.8% telat=44   wall= 37.6s seed=5 
+   P-R-N   F=0.9453   Q= 84.1 S= 95.9 E= 80.7 (78/82/83) K= 83.3 FE= 54.1% telat=49   wall= 60.2s seed=5 
+-- kalibra_r4_sa35
+   P-G-T   F=1.16     Q= 79.7 S= 78.0 E= 76.0 (72/74/77) K= 71.3 FE=100.0% telat=18   wall=  7.3s seed=5 
+   P-G-N   F=1.164    Q= 81.0 S= 89.0 E= 76.4 (75/79/80) K= 69.6 FE= 66.9% telat=48   wall= 37.6s seed=5 
+   P-R-N   F=0.9422   Q= 84.8 S= 93.3 E= 81.5 (79/82/84) K= 82.2 FE= 63.9% telat=55   wall= 60.1s seed=5 

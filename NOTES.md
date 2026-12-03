@@ -1,0 +1,203 @@
+# NOTES — catatan keputusan & eksperimen (bahan laporan + ujian lisan)
+
+## 2026-12-02 · Eksperimen E1: koreksi estimasi untuk surrogate
+Alat: `tools/surrogate_corr.py` (ditulis Claude, alat bantu, bukan solver). Mentahan: `results/surrogate_corr.{csv,txt}`,
+`results/length_corr.csv`. Perintah: `python tools/surrogate_corr.py --seeds 1 2 3 --pool 300 --mc 8` (~100 s).
+
+**Pertanyaan.** Surrogate SDK memakai `est_length` apa adanya. Bisakah panjang task dikoreksi dulu (L̂) agar ranking
+kandidat oleh surrogate lebih mirip ranking oracle aktual?
+
+**Temuan awal tentang galat (penting untuk menjelaskan desain).**
+- `calibration.json → estimate_error.conditional_table`: 20 bin × 51 kuantil dari r = est/aktual. Bin disusun menurut
+  **peringkat panjang AKTUAL** di dalam instance (bin 0 = terpendek). Bukti: dikelompokkan menurut aktual, median est/L
+  di keenam instance hampir sama (≈1,3 → 1,2 → 1,0 → 0,8 → 0,68).
+- Dikelompokkan menurut **estimasi** (yang kita lihat saat runtime), polanya berbeda per keluarga: SDSC/SYN-T task
+  ber-est besar ≈1,47× lebih lama; GoCJ justru ≈0,57×. Penyebabnya *regression to the mean*: rentang panjang GoCJ sempit,
+  jadi est "raksasa" kebanyakan task sedang yang kena galat besar. Rentang SDSC sangat lebar, jadi peringkatnya bertahan.
+  ⇒ tabel tidak boleh dipakai langsung dengan bin = peringkat est (varian `calib-naif` membuktikannya: GoCJ rusak).
+
+**Varian yang dibandingkan** (L̂ menggantikan est di rumus surrogate yang sama):
+| varian | ide | boleh saat graded? |
+|---|---|---|
+| none | L̂ = est | ya |
+| global | est × (Σaktual/Σest dari instance lain keluarga sama) | ya (konstanta ditanam) |
+| calib-naif | est × E[1/r] dari tabel, bin = peringkat est | ya |
+| calib-bayes | L̂ = E[L \| est], EM (lihat bawah) | ya (tabel ditanam) |
+| bin-family | est × f[kuintil est], f dari instance lain keluarga sama | ya (5 konstanta/keluarga) |
+| bin-self | sama, f dari instance itu sendiri | **tidak** (curang, batas atas) |
+| mc-bayes | rata-rata fitness dari K=8 sampel posterior | ya, tapi 8× lebih mahal |
+
+Kolam kandidat per instance × seed (1, 2, 3), masing-masing 300 schedule: `lokal(1)` = 1 langkah acak dari EDD-MCT;
+`sedang(10)` = 10 langkah; `global` = EDD-MCT acak (kunci + pilih 1 dari 3 VM terbaik).
+
+**Hasil: Spearman ρ, rata-rata 6 instance × 3 seed**
+| varian | lokal(1) | sedang(10) | global | bias fitness | MAE \|log L̂/L\| (rentang) |
+|---|---|---|---|---|---|
+| none | 0,724 | 0,717 | 0,575 | **−24%** | 0,28–0,33 |
+| global | 0,699 | 0,715 | 0,599 | −4% (tak stabil: P-R-N +17%) | 0,31–0,45 |
+| calib-naif | 0,725 | 0,696 | 0,719 | +7% | 0,20–0,42 |
+| **calib-bayes** | **0,792** | 0,827 | **0,795** | **−0,2%** | **0,21–0,26** |
+| bin-family | 0,737 | 0,773 | 0,653 | −4% | 0,20–0,36 |
+| bin-self (curang) | 0,754 | 0,782 | 0,679 | −4% | 0,18–0,32 |
+| mc-bayes K=8 | 0,785 | **0,847** | 0,784 | +0,7% | – |
+
+Regret rata-rata (kolam lokal): none 0,87% · calib-bayes 0,51% · mc-bayes 0,22%.
+
+**Kesimpulan.**
+1. `calib-bayes` paling baik secara keseluruhan, tidak bocor, dan biasnya ≈0. Lonjakan terbesar ada di instance yang
+   tadinya lemah: P-G-T 0,49→0,65 (lokal) dan 0,35→0,73 (global); P-R-N 0,58→0,69 dan 0,29→0,82.
+2. Faktor per kelompok ukuran (bin-*) cuma sedikit membantu. Versi curangnya pun kalah dari calib-bayes. Jadi sisa galat
+   sebagian besar berupa noise per task yang tidak bisa dikoreksi; plafon realistis ρ ≈ 0,8–0,9.
+3. `bin-family`/`global` rapuh: P-R-T (SYN normal) dan P-R-N (SYN constrained) punya rasio total berbeda (1,42 vs 1,11).
+   Faktor yang ditanam bisa meleset di hidden instance.
+4. Pengecualian: di SDSC kolam global, calib-bayes lebih buruk (P-S-T 0,84→0,66). Jangan dihapus; catat sebagai
+   kelemahan, lalu diuji lagi di trajektori pencarian sungguhan.
+5. mc-bayes sedikit lebih baik di regret dan kolam sedang, tapi 8× lebih mahal. Kandidat opsi untuk tahap penyaringan
+   akhir (sedikit kandidat), bukan untuk loop pencarian.
+6. Nilai absolut surrogate yang dikoreksi kini hampir tak bias (−24% → ±2%). Berguna untuk memprediksi pelanggaran
+   `cost_max`/`deadline_s` kalau muncul di hidden instance.
+
+**Catatan implementasi untuk solver.**
+- Solver satu file → `calibration.json` tidak tersedia saat graded. Tabel harus ditanam. Tabel 20×21 kuantil (interpolasi
+  dari 51) memberi MAE yang sama. L̂ per task bisa bergeser sampai ~30% di GoCJ, karena hasilnya peka terhadap kehalusan
+  kepadatan r (bandwidth KDE 0,06 di log r). Jadi bandwidth adalah parameter yang perlu disebut di laporan.
+- Biaya: EM 200 titik grid × 60 iterasi ≈ 40–60 ms untuk n ≤ 1000 (sekali per run).
+
+## 2026-12-02 · Solver v0 `solvers/kalibra.py` (fondasi, belum ada mesin pencari)
+Ditulis oleh Claude atas permintaan mahasiswa → di Strategy card deklarasikan AI = "menulis kode".
+Isi: `TABEL_R` (20×21, dari `tools/export_calib.py`) · `koreksi_bayes()` (EM, ~25–50 ms) · `Surrogate` numpy ·
+`edd_mct()` · `solve()` yang mengevaluasi EDD-MCT berbasis est dan berbasis L̂ (2 FE) lalu mengambil yang terbaik.
+
+**Verifikasi** (`python tools/check_surrogate.py solvers/kalibra.py`): Surrogate(est) identik dengan surrogate SDK dan
+Oracle(use_true=False); Surrogate(aktual) identik dengan Oracle(use_true=True), juga dengan deadline_s/cost_max aktif.
+Selisih maks 5e-14. Kecepatan 0,10–0,21 ms/eval (SDK 0,24–0,68 ms) → ~3× lebih cepat.
+
+**Bug penting yang ditemukan:** numpy di bawah batas memori judge (512 MB) → `OpenBLAS error: Memory allocation still
+failed`, solver mati dengan 0 FE. Perbaikan: set `OPENBLAS_NUM_THREADS=1` (dan OMP/MKL) SEBELUM `import numpy`.
+Semua solver yang memakai numpy wajib begini.
+
+**Hasil turnamen (6 instance × 3 seed):** kalibra 57 (Q 46,3 · S 100 · E 46,3 · K 81,8) vs edd_mct 56, local_search 66.
+EDD-MCT yang dibangun dengan L̂ lebih baik dari versi est di 4/6 instance (P-R-N 1,208 → 1,136; P-R-T 2,004 → 1,928;
+P-S-T 1,805 → 1,739); di P-G-T sama. Log P-R-N: surrogate mentah 0,911, terkoreksi 1,180, aktual 1,208 untuk schedule
+yang sama → koreksi menghapus sebagian besar bias.
+
+## 2026-12-02 · Solver v1 `solvers/kalibra.py` (heuristik + SA surrogate + saring FE + LS-FE)
+Alur `solve()`:
+- **A.** 7 konstruktor (EDD-MCT, Max-Min+EDD, Min-Min, greedy sadar-fitness × est/L̂) dinilai FE.
+- **B.** SA di surrogate terkoreksi selama 60% sisa CPU, dengan evaluasi delta (`Jadwal`).
+- **C.** ±20 snapshot elite SA dinilai FE.
+- **D.** LS-FE: tiap putaran 200 tetangga → 16 terbaik menurut surrogate dinilai FE → pindah bila fitness aktual membaik.
+`v0` diarsipkan di `solvers/kalibra_v0.py`.
+
+**Komponen & verifikasi.**
+- `Jadwal` = daftar task per VM + ringkasan per VM (C, busy, tard, late, sfin). Satu langkah hanya mensimulasikan ulang
+  1–2 VM. `tools/check_delta.py`: identik dengan Surrogate penuh (selisih < 1e-13), 13–19 µs per langkah vs
+  0,14–0,31 ms evaluasi penuh. SA mencapai 0,6–1,5 juta langkah per run.
+- Langkah SA: 45% PINDAH (separuh dari VM kritis, sisip di posisi EDD) · 30% TUKAR antar-VM · 25% URUT ulang di VM.
+  Suhu: T0 = median kenaikan / ln 5, turun geometris terhadap waktu ke T0/1000.
+- Max-Min memang wajib ada: di P-R-T EDD-MCT 2,00 vs Max-Min 1,47. Titik awal SA = heuristik dengan fitness AKTUAL terbaik.
+
+**Bug 2: TLE wall time di budget normal.** Run pertama P-G-N/P-R-N TLE (50 s / 80 s) walau CPU solver hanya 80%.
+Penyebab: harness menghitung tiap FE di prosesnya sendiri → tidak memakan CPU kita, tetapi memakan WALL time
+(limit wall = 2× CPU). ±10 ribu FE × n=600 ≈ 30 s. Perbaikan: LS-FE juga berhenti di 75% `time_limit_s` (wall).
+Akibatnya budget normal hanya terpakai ±56–60% FE.
+
+**Hasil turnamen (6 instance × 3 seed):**
+| solver | Nilai | Q | S | E | K |
+|---|---|---|---|---|---|
+| **kalibra v1** | **78 (AB)** | 78,7 | 84,4 | 75,6 | 74,9 |
+| local_search (contoh) | 66 (B) | 61,5 | 90,8 | 59,8 | 71,1 |
+| kalibra v0 | 57 (C) | 46,3 | 100 | 46,3 | 81,8 |
+Q per instance: P-G-T 78 · P-G-N 74 · P-R-T 66 · P-R-N 84 · P-S-T 81 · P-S-N 89.
+
+**Kelemahan untuk iterasi berikut (target ≥ 86):**
+1. **S** 67–76 di P-G-T, P-G-N, P-R-N. Fitness antar-seed menyebar 3–4% (P-G-T 1,12–1,17; P-R-N 0,94–0,98). SA tiap
+   seed berakhir di lembah berbeda, dan di GoCJ surrogate paling lemah, jadi saringan FE tidak selalu menemukan yang
+   terbaik. Ide: beberapa rantai SA + saringan FE yang lebih lebar; LS-FE lebih lama di GoCJ.
+2. **K** turun 81,8 → 74,9: SA mengorbankan SLA demi makespan/biaya. K berbobot 15%, Q 60%. Ide: uji bobot SLA
+   sedikit dinaikkan di objektif SA (trade-off, ukur keduanya).
+3. **P-R-T** (Q 66) paling jauh dari BKS: tight budget, rentang panjang SYN lebar.
+4. **Budget normal hanya terpakai ±60%** karena wall time. Ide: pembagian CPU SA vs LS-FE disesuaikan dengan budget/n.
+
+## 2026-12-02 · Eksperimen S1: multi-rantai SA (perbaikan S)
+**Diagnosis (log per fase v1).** Hasil SA menurut surrogate nyaris identik antar-seed (P-G-T 1,0887 / 1,0893 / 1,0891),
+tetapi fitness AKTUAL snapshot terbaiknya menyebar (1,147 / 1,215 / 1,19). Ada banyak solusi yang sama bagusnya menurut
+surrogate, namun berbeda di dunia nyata karena galat per task. Satu rantai = satu "undian" → hasil bergantung
+keberuntungan. LS-FE menyumbang perbaikan besar di GoCJ/P-R-N (≈ −0,04), hampir nol di SDSC.
+**Ide:** beberapa rantai SA pendek dari titik awal berbeda (heuristik dengan fitness aktual ≤ 110% terbaik). Semua
+snapshot disaring FE → lebih banyak undian independen. SA sudah konvergen, jadi rantai ¼ waktu tetap mencapai
+surrogate ≈ 1,09 di P-G-T.
+Kode: `KONFIG` di kepala solver; varian dibuat dengan `tools/make_variant.py` (hanya baris KONFIG yang berbeda).
+
+**Jebakan metodologi: `tournament.py -j 4` TIDAK valid untuk solver yang memakai banyak FE.** Harness keempat run
+berjalan sebagai thread dalam SATU proses Python → evaluasi FE antre di GIL. P-G-T: wall 10 s → 24 s, FE terpakai
+100% → 7%; LS-FE kelaparan. Perbandingan antarvarian di bawah kondisi sama masih memberi arah, tetapi angka absolut
+dan kesimpulan tentang porsi waktu LS-FE tidak sah. Mulai sekarang semua eksperimen berurutan (-j 1).
+
+Hasil (-j 4, 3 instance × 5 seed, hanya untuk arah):
+| varian | Q | S | K |
+|---|---|---|---|
+| r1 (1 rantai, porsi_sa 0,6) | 74,3 | 78,5 | 64,7 |
+| **r4 (4 rantai, 0,6)** | **80,1** | **85,2** | **70,6** |
+| r4_sa35 (4 rantai, 0,35) | 77,4 | 83,1 | 64,4 |
+| r8_sa35 (8 rantai, 0,35, 12 snapshot) | 77,6 | 79,3 | 64,4 |
+→ 4 rantai unggul di ketiga instance. Diulang berurutan (eksp S2) untuk angka yang sah.
+
+**Eksp S2 (berurutan, sah; P-G-T, P-G-N, P-R-N × 5 seed):**
+| varian | Nilai (3 inst.) | Q | S | E | K |
+|---|---|---|---|---|---|
+| r1 (= v1) | 78 | 82,7 | 59,9 | 76,5 | 74,7 |
+| **r4** | **82** | **83,0** | **87,8** | **80,7** | **75,9** |
+| r4_sa35 | 81 | 81,8 | 86,8 | 77,9 | 74,3 |
+- S per instance r1 → r4: P-G-T 63 → 89, P-G-N 73 → 79, P-R-N 44 → 96. Rentang P-R-N 0,931–1,002 menjadi 0,941–0,956.
+- Q praktis sama. Rantai yang lebih pendek tidak merugikan karena SA sudah konvergen.
+- Porsi SA 0,35 (lebih banyak waktu LS-FE) tidak membantu → porsi_sa tetap 0,6.
+**Keputusan:** `rantai = 4` menjadi default (v2).
+
+## 2026-12-02 · Turnamen v2 (rantai = 4), 6 instance × 3 seed, berurutan
+| solver | Nilai | Q | S | E | K |
+|---|---|---|---|---|---|
+| **kalibra v2** | **82 (AB)** | 83,8 | 88,8 | 80,8 | 74,1 |
+| kalibra v1 | 78 (AB) | 78,7 | 84,4 | 75,6 | 74,9 |
+| local_search | 66 (B) | 61,5 | 90,8 | 59,8 | 71,1 |
+Per instance (Q / S): P-G-T 91/45 · P-G-N 81/97 · P-R-T 70/97 · P-R-N 86/94 · P-S-T 87/100 · P-S-N 88/100. Tanpa TLE.
+- **Sisa masalah S: P-G-T.** Seed 3 = 1,1775 vs seed 1–2 = 1,109 / 1,104. Di eksp S2 (5 seed) S P-G-T 89; jadi
+  pencilan GoCJ masih muncul sesekali (surrogate GoCJ paling lemah + budget ketat 1.500 FE).
+- **P-R-T** (Q 70) dan **K** (74) adalah sumber poin berikutnya. Untuk A (≥ 86) masih butuh ±4 poin.
+
+## 2026-12-03 · Eksperimen K1: menukar fitness dengan kepatuhan (bobot SLA tambahan)
+**Alasan (hitungan dari rubrik).** Nilai = 0,6·Q + 0,15·K + …; K memakai pelanggaran v = SLA + 3·penalty, linear
+Rbest → 100, R1 → 50. Turunkan v sebesar δ → nilai naik 0,15·50/(R1 − Rbest)·δ. Naikkan fitness sebesar ΔF → nilai
+turun 0,6·(kemiringan Q)·ΔF. Di optimum fitness murni, menurunkan SLA "membayar" komponen lain dengan laju 0,3 (bobot
+SLA di fitness). Jadi bobot TAMBAHAN yang optimal untuk nilai = 0,15·K_slope / (0,6·Q_slope):
+| instance | Q_slope (ruas tempat Q kita) | K_slope | ekstra optimal |
+|---|---|---|---|
+| P-G-T | 222 (A2–A3) | 357 | 0,40 |
+| P-G-N | 274 | 365 | 0,33 |
+| P-R-T | 1079 (A1–A2, curam) | 374 | 0,09 |
+| P-R-N | 247 | 269 | 0,27 |
+| P-S-T | 213 | 231 | 0,27 |
+| P-S-N | 226 | 441 | 0,49 |
+Anchor tidak tersedia saat runtime, jadi dipilih satu konstanta lewat eksperimen.
+
+**Implementasi.**
+- Objektif pencarian (SA + penyaringan surrogate) = fitness + ekstra·v, dengan v dari surrogate terkoreksi.
+- FE hanya mengembalikan fitness, jadi penyaringan FE dan LS-FE memakai skor = F_aktual + ekstra·v_surrogate.
+- `ManajerFE.best` = skor terkecil; solusi final = best menurut skor.
+- `tools/check_delta.py` (bagian 4) membuktikan v == SLA + λ·penalty versi oracle (L̂) dan objektif == fitness +
+  ekstra·v, juga setelah langkah diterapkan (selisih ≤ 8e-14).
+- Varian: e0 (kontrol = v2), e15, e30, e60; 6 instance × 3 seed, berurutan. Hasil: `results/eksp_K1.txt`.
+
+**Hasil K1 (6 instance × 3 seed, berurutan):**
+| varian | Nilai | Q | S | E | K |
+|---|---|---|---|---|---|
+| e0 (kontrol = v2) | 83 | 84,4 | 93,6 | 80,9 | 73,9 |
+| **e15** | **84** | 84,1 | 93,7 | 81,4 | 76,4 |
+| e30 | 82 | 82,8 | 92,3 | 79,5 | 77,0 |
+| e60 | 82 | 82,4 | 91,1 | 79,6 | 77,2 |
+- K naik konsisten seiring ekstra (73,9 → 77,2), tetapi Q turun dari e30 ke atas.
+- **P-R-T** paling sensitif, sesuai hitungan (ekstra optimal 0,09; Q di ruas curam A1–A2): e30 → Q 60. Selisih fitness
+  kecil di P-R-T = selisih Q besar (median e0 1,4443 vs e15 1,4515 → Q 78 vs 71). Instance ini juga paling berisik.
+- Selisih 1 nilai antar e0/e15 masih dalam derau 3 seed (e0 = kode v2, kali ini 83; turnamen v2 sebelumnya 82).
+**Keputusan:** `ekstra_sla = 0,15` (v3). Nilai tertinggi; kenaikan K +2,5 terlihat di 4/6 instance, Q praktis tetap.
+Bobot lebih besar tidak dipakai karena merusak instance dengan Q di ruas curam (pola P-R-T bisa muncul di hidden).
