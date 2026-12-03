@@ -201,3 +201,27 @@ Anchor tidak tersedia saat runtime, jadi dipilih satu konstanta lewat eksperimen
 - Selisih 1 nilai antar e0/e15 masih dalam derau 3 seed (e0 = kode v2, kali ini 83; turnamen v2 sebelumnya 82).
 **Keputusan:** `ekstra_sla = 0,15` (v3). Nilai tertinggi; kenaikan K +2,5 terlihat di 4/6 instance, Q praktis tetap.
 Bobot lebih besar tidak dipakai karena merusak instance dengan Q di ruas curam (pola P-R-T bisa muncul di hidden).
+
+## 2026-12-03 · Test run server pertama & eksperimen FE1 (pemakaian FE di budget normal)
+**Test run server** (v3, nama algoritma "Multi-chain SA + surrogate Bayes + seeding Max-Min/EDD-MCT + FE local search"):
+P-G-N F=1,150 (Q≈85), P-R-N F=0,9504 (Q≈83), P-R-T F=1,4512 (Q≈71); semua OK, CloudSim match, waktu 39/50 s, 61/80 s,
+24/50 s. Hasil dalam rentang lokal. **Temuan:** di server budget normal hanya terpakai ±⅓ FE (P-G-N 4.353 vs lokal ±6.900).
+Sebab: CPU server ±2× lebih lambat (SA 95 rb vs 220 rb langkah per rantai; CPU per putaran LS-FE 18 vs 8 ms) dan
+round-trip FE lebih mahal. LS-FE di budget normal dibatasi WALL time, bukan budget → setiap detik SA = FE yang hilang.
+**Alat:** `tournament.py --fe-lambat F` menambah sleep (F−1)× lama evaluasi tiap FE di harness lokal (hasil di cache
+terpisah). F=4 → pemakaian FE lokal ≈ server (P-G-N ±4.900).
+**Perubahan solver:** KONFIG baru `porsi_sa_n` (porsi SA untuk budget normal, > 5n FE) dan `wall` (batas wall LS-FE).
+**Hasil FE1** (`--fe-lambat 4`, P-G-N/P-R-N/P-S-N × 3 seed, berurutan):
+
+| Varian | wall | porsi_sa_n | Nilai | Q | S | E | K | FE terpakai |
+|---|---|---|---|---|---|---|---|---|
+| w75 (= v3) | 0,75 | 0,60 | 83 | 83,3 | 91,6 | 81,3 | 77,6 | 40–44% |
+| w82 | 0,82 | 0,60 | 84 | 84,2 | 97,4 | 82,3 | 76,7 | 46–51% |
+| w82_sa35 | 0,82 | 0,35 | **86** | **87,8** | 95,2 | 84,0 | 77,7 | 54–60% |
+| w82_sa15 | 0,82 | 0,15 | 86 | 86,2 | 97,1 | 83,1 | 78,1 | 61–68% |
+
+Rata-rata fitness: P-R-N 0,968 → 0,932–0,938 (semua varian w82); P-G-N berderau (GoCJ: w82 kebetulan buruk 1,181).
+SA lebih pendek tetap cukup karena SA sudah konvergen; LS-FE (diputuskan fitness AKTUAL) lebih berharga per detik.
+**Keputusan:** `wall = 0,82`, `porsi_sa_n = 0,35` (v4). Bukan 0,15: emulasi tidak memperlambat CPU solver, padahal di
+server SA sudah hanya dapat ±½ langkah → 0,15 di server = SA sangat pendek (berisiko). Cadangan waktu di server:
+P-G-N ±41 + 1,7 s overhead = ±43/50 s; budget ketat tidak berubah (porsi_sa tetap 0,6).

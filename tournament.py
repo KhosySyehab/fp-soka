@@ -75,6 +75,34 @@ def load_public(inst_id: str) -> dict:
     return json.loads((INSTANCE_DIR / f"{inst_id}.json").read_text())
 
 
+# ----------------------------------------------------------------------------- emulasi server lambat
+LAMBAT = 1.0  # --fe-lambat: faktor waktu wall per FE relatif terhadap mesin lokal (server ±1,7×, lihat NOTES eksp FE1)
+
+
+def pasang_lambat(f: float) -> None:
+    """Perlambat harness lokal: setiap FE ditambah sleep (f−1) × lama evaluasinya → meniru server yang lebih lambat
+    menilai FE. Hanya memengaruhi wall time (sleep di proses harness), bukan CPU solver."""
+    global LAMBAT
+    LAMBAT = f
+    if f <= 1.0:
+        return
+    import soka.harness as H
+    asli = H._Budget.eval_one
+
+    def eval_lambat(self, sol):
+        t = time.perf_counter()
+        out = asli(self, sol)
+        time.sleep((f - 1.0) * (time.perf_counter() - t))
+        return out
+    H._Budget.eval_one = eval_lambat
+
+
+def kunci_hash(p: Path) -> str:
+    """Hash cache: isi solver + SDK, ditandai faktor lambat agar hasil emulasi tidak tercampur dengan hasil normal."""
+    h = file_hash(p, SDK)
+    return h if LAMBAT <= 1.0 else f"{h}~x{LAMBAT:g}"
+
+
 # ----------------------------------------------------------------------------- satu run
 def run_one(solver: Path, inst_id: str, seed: int, h: str) -> dict:
     inst = Instance.load(INSTANCE_DIR / f"{inst_id}.json")
@@ -226,7 +254,10 @@ def main() -> None:
     ap.add_argument("-j", "--jobs", type=int, default=1, help="run paralel (default 1 = paling akurat)")
     ap.add_argument("--force", action="store_true", help="abaikan cache, jalankan ulang")
     ap.add_argument("--report", action="store_true", help="hanya tampilkan laporan dari cache")
+    ap.add_argument("--fe-lambat", type=float, default=1.0,
+                    help="emulasi server: waktu wall per FE ×faktor (mis. 1.7); hasil disimpan terpisah di cache")
     a = ap.parse_args()
+    pasang_lambat(a.fe_lambat)
 
     cache = load_cache()
     solver_paths = [Path(s).resolve() for s in a.solvers]
@@ -239,7 +270,7 @@ def main() -> None:
             ap.error("nama berkas solver harus unik (nama berkas dipakai sebagai nama di tabel)")
         jobs = []
         for p in solver_paths:
-            h = file_hash(p, SDK)
+            h = kunci_hash(p)
             for i in a.instances:
                 for sd in a.seeds:
                     if a.force or (h, i, sd) not in cache:
@@ -267,7 +298,7 @@ def main() -> None:
 
     # laporan hanya untuk versi solver TERKINI bila solver disebutkan
     if solver_paths:
-        cur = {file_hash(p, SDK) for p in solver_paths}
+        cur = {kunci_hash(p) for p in solver_paths}
         view = {k: v for k, v in cache.items() if v["hash"] in cur}
     else:
         view = cache

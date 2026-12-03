@@ -1,0 +1,16 @@
+[kalibra] n=500 m=32 budget=2500 cpu_limit=25.0s ΣL̂/Σest=1.407
+[kalibra]   edd-mct/est  surrogate=1.9656 aktual=2.004 pelanggaran~0.0579
+[kalibra]   edd-mct/kal  surrogate=1.9207 aktual=1.928 pelanggaran~0.0533
+[kalibra]   maxmin/est   surrogate=1.4919 aktual=1.471 pelanggaran~0.1310
+[kalibra]   maxmin/kal   surrogate=1.4857 aktual=1.489 pelanggaran~0.1439
+[kalibra]   minmin/kal   surrogate=2.0313 aktual=2.035 pelanggaran~0.0687
+[kalibra]   greedy/est   surrogate=1.8631 aktual=1.882 pelanggaran~0.0499
+[kalibra]   greedy/kal   surrogate=1.8368 aktual=1.864 pelanggaran~0.0461
+[kalibra] A selesai: terbaik maxmin/est (1.4906514155121706), titik awal SA ['maxmin/est', 'maxmin/kal'], cpu=0.24s
+[kalibra] SA: 106496 langkah, diterima 22626, T0=1.06e-03, surrogate 1.3951, snapshot 19
+[kalibra] SA: 116992 langkah, diterima 35680, T0=4.55e-03, surrogate 1.4005, snapshot 18
+[kalibra] SA: 113920 langkah, diterima 27126, T0=1.60e-03, surrogate 1.3964, snapshot 21
+[kalibra] SA: 105472 langkah, diterima 21465, T0=9.77e-04, surrogate 1.3968, snapshot 19
+[kalibra] C: 77 snapshot dinilai, terbaik aktual 1.452 (pilihan: fitness 1.452, skor 1.4644), FE=84
+[kalibra] LS-FE: 159 putaran, 39 perbaikan, aktual 1.451
+[kalibra] selesai: pilihan fitness=1.451 skor=1.4634 (fitness min 1.451) FE=2500/2500 cpu=14.79s wall=23.8s

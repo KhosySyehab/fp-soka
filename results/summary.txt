@@ -2,51 +2,17 @@
 RINGKASAN (perkiraan dari public instance; nilai graded memakai 9 hidden instance)
 ====================================================================================================
 solver                 Nilai Huruf      Q      S      E      K   lengkap  catatan
-kalibra_e15               84    AB   84.1   93.7   81.4   76.4   6/6      
-kalibra_e0                83    AB   84.4   93.6   80.9   73.9   6/6      
-kalibra_e30               82    AB   82.8   92.3   79.5   77.0   6/6      
-kalibra_e60               82    AB   82.4   91.1   79.6   77.2   6/6      
+kalibra                   83    AB   82.2  100.0   79.9   79.0   2/2      
 
 QUALITY (Q) per instance  [random 10 · heuristic 50 · GA 80 · BKS 100]
-solver                    P-G-T    P-G-N    P-R-T    P-R-N    P-S-T    P-S-N
-kalibra_e0                 86.6     82.1     78.4     85.7     84.5     89.1
-kalibra_e15                86.6     89.2     70.6     85.3     85.7     87.3
-kalibra_e30                90.2     88.7     60.3     85.1     84.5     87.7
-kalibra_e60                85.6     79.0     73.9     85.1     83.2     87.8
+solver                    P-G-T    P-S-T
+kalibra                    81.8     82.6
 
 COMPLIANCE (K) per instance  [random 0 · heuristic 50 · paling patuh 100]
-solver                    P-G-T    P-G-N    P-R-T    P-R-N    P-S-T    P-S-N
-kalibra_e0                 72.8     70.3     61.9     83.9     81.3     73.3
-kalibra_e15                75.5     76.1     67.3     82.5     82.0     74.7
-kalibra_e30                73.8     80.1     65.6     84.6     83.0     74.7
-kalibra_e60                76.3     77.5     68.5     84.2     82.1     74.8
+solver                    P-G-T    P-S-T
+kalibra                    76.8     81.2
 
 DETAIL per sel: fitness median | Q | S | E (Q@10/25/50%) | K | FE terpakai | task telat | wall max | status
--- kalibra_e0
-   P-G-T   F=1.129    Q= 86.6 S= 98.1 E= 82.4 (81/83/85) K= 72.8 FE=100.0% telat=20   wall= 10.7s seed=3 
-   P-G-N   F=1.16     Q= 82.1 S= 84.2 E= 78.6 (78/80/82) K= 70.3 FE= 51.5% telat=50   wall= 37.7s seed=3 
-   P-R-T   F=1.444    Q= 78.4 S= 94.8 E= 70.8 (78/78/78) K= 61.9 FE=100.0% telat=39   wall= 21.3s seed=3 
-   P-R-N   F=0.9387   Q= 85.7 S= 85.7 E= 83.6 (80/84/86) K= 83.9 FE= 53.2% telat=53   wall= 60.1s seed=3 
-   P-S-T   F=1.502    Q= 84.5 S= 98.8 E= 81.9 (82/83/83) K= 81.3 FE=100.0% telat=25   wall= 10.9s seed=3 
-   P-S-N   F=1.479    Q= 89.1 S=100.0 E= 88.0 (88/88/89) K= 73.3 FE= 58.0% telat=34   wall= 37.7s seed=3 
--- kalibra_e15
-   P-G-T   F=1.129    Q= 86.6 S= 76.6 E= 82.7 (79/83/85) K= 75.5 FE=100.0% telat=16   wall= 10.4s seed=3 
-   P-G-N   F=1.134    Q= 89.2 S= 88.8 E= 83.5 (79/86/89) K= 76.1 FE= 57.0% telat=41   wall= 37.6s seed=3 
-   P-R-T   F=1.451    Q= 70.6 S= 98.9 E= 69.1 (64/64/65) K= 67.3 FE=100.0% telat=36   wall= 20.1s seed=3 
-   P-R-N   F=0.9401   Q= 85.3 S= 98.1 E= 80.9 (77/84/85) K= 82.5 FE= 53.0% telat=57   wall= 60.2s seed=3 
-   P-S-T   F=1.496    Q= 85.7 S=100.0 E= 84.7 (85/85/86) K= 82.0 FE=100.0% telat=25   wall= 10.2s seed=3 
-   P-S-N   F=1.487    Q= 87.3 S=100.0 E= 87.7 (87/87/87) K= 74.7 FE= 59.2% telat=32   wall= 37.6s seed=3 
--- kalibra_e30
-   P-G-T   F=1.113    Q= 90.2 S=100.0 E= 84.0 (80/84/86) K= 73.8 FE=100.0% telat=19   wall= 10.3s seed=3 
-   P-G-N   F=1.136    Q= 88.7 S= 87.1 E= 82.8 (80/83/88) K= 80.1 FE= 58.5% telat=36   wall= 37.6s seed=3 
-   P-R-T   F=1.461    Q= 60.3 S=100.0 E= 60.5 (59/59/59) K= 65.6 FE=100.0% telat=38   wall= 19.8s seed=3 
-   P-R-N   F=0.9411   Q= 85.1 S= 76.7 E= 82.0 (77/80/84) K= 84.6 FE= 54.7% telat=49   wall= 60.1s seed=3 
-   P-S-T   F=1.502    Q= 84.5 S= 90.1 E= 80.1 (82/83/84) K= 83.0 FE=100.0% telat=24   wall= 10.1s seed=3 
-   P-S-N   F=1.485    Q= 87.7 S=100.0 E= 87.7 (87/88/88) K= 74.7 FE= 61.8% telat=32   wall= 37.6s seed=3 
--- kalibra_e60
-   P-G-T   F=1.134    Q= 85.6 S= 85.4 E= 80.9 (77/80/83) K= 76.3 FE=100.0% telat=17   wall= 10.4s seed=3 
-   P-G-N   F=1.172    Q= 79.0 S= 82.0 E= 74.6 (71/74/78) K= 77.5 FE= 58.5% telat=40   wall= 37.6s seed=3 
-   P-R-T   F=1.448    Q= 73.9 S=100.0 E= 71.0 (70/70/73) K= 68.5 FE=100.0% telat=34   wall= 19.7s seed=3 
-   P-R-N   F=0.941    Q= 85.1 S= 79.3 E= 81.3 (80/82/85) K= 84.2 FE= 54.6% telat=52   wall= 60.1s seed=3 
-   P-S-T   F=1.508    Q= 83.2 S=100.0 E= 82.5 (82/82/82) K= 82.1 FE=100.0% telat=26   wall= 10.2s seed=3 
-   P-S-N   F=1.485    Q= 87.8 S=100.0 E= 87.3 (87/88/88) K= 74.8 FE= 61.6% telat=31   wall= 37.6s seed=3 
+-- kalibra
+   P-G-T   F=1.151    Q= 81.8 S=100.0 E= 77.6 (74/79/80) K= 76.8 FE=100.0% telat=15   wall= 10.3s seed=1 
+   P-S-T   F=1.511    Q= 82.6 S=100.0 E= 82.1 (81/82/83) K= 81.2 FE=100.0% telat=27   wall= 10.2s seed=1 

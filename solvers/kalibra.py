@@ -36,13 +36,16 @@ T_MULAI_WALL = time.monotonic()  # jam dinding sejak proses mulai (harness juga 
 
 # Parameter yang dieksperimenkan (tools/make_variant.py menimpa SATU baris ini untuk membuat varian):
 #   rantai      : jumlah rantai SA independen (lebih banyak = lebih banyak "undian" untuk disaring FE → stabil)
-#   porsi_sa    : porsi CPU (sisa setelah heuristik) untuk SA; sisanya untuk local search berbasis FE
+#   porsi_sa    : porsi CPU (sisa setelah heuristik) untuk SA bila budget KETAT (≤ 5n FE); sisanya untuk LS-FE
+#   porsi_sa_n  : idem untuk budget NORMAL. Di sana LS-FE dibatasi WALL time (harness butuh ±4–8 ms per FE), bukan
+#                 budget, jadi setiap detik SA mengurangi FE yang sempat dipakai (lihat NOTES.md eksp FE1)
+#   wall        : LS-FE berhenti pada wall × time_limit_s (cadangan untuk overhead harness/server)
 #   snap        : snapshot elite per rantai yang dinilai FE
 #   ls_pool / ls_batch : tetangga dibangkitkan / dinilai FE per putaran LS-FE
 #   ekstra_sla  : bobot TAMBAHAN untuk pelanggaran (SLA + 3·penalty) di objektif pencarian. Nilai judge memberi K
 #                 (kepatuhan) bobot 15% di luar fitness; dari anchor public instance, menukar fitness dengan kepatuhan
 #                 menguntungkan NILAI sampai bobot tambahan ±0,3 (lihat NOTES.md eksp K1). 0 = murni fitness.
-KONFIG = {"rantai": 4, "porsi_sa": 0.6, "snap": 24, "ls_pool": 200, "ls_batch": 16, "ekstra_sla": 0.15}
+KONFIG = {"rantai": 4, "porsi_sa": 0.6, "porsi_sa_n": 0.35, "wall": 0.82, "snap": 24, "ls_pool": 200, "ls_batch": 16, "ekstra_sla": 0.15}
 
 # ============================================================================ 1. model galat estimasi
 # r = est/aktual. Baris b = bin peringkat panjang AKTUAL di dalam instance (b=0: 5% task terpendek, b=19: 5%
@@ -624,7 +627,7 @@ def log(*args) -> None:
 def solve(problem, evaluate, rng):
     t0 = time.process_time()
     batas = 0.80 * problem.cpu_limit_s  # sisakan 20% CPU sebagai cadangan (process_time dihitung sejak proses mulai)
-    batas_wall = T_MULAI_WALL + 0.75 * problem.time_limit_s  # time_limit_s = batas WALL (2× CPU)
+    batas_wall = T_MULAI_WALL + KONFIG["wall"] * problem.time_limit_s  # time_limit_s = batas WALL (2× CPU)
     est = np.asarray(problem.est_length, dtype=float)
     L_hat = koreksi_bayes(est)
     sur_est, sur = Surrogate(problem, est), Surrogate(problem, L_hat)
@@ -651,7 +654,8 @@ def solve(problem, evaluate, rng):
 
     # --- B. SA di surrogate terkoreksi (tanpa FE), KONFIG["rantai"] rantai bergiliran dari titik awal berbeda
     now = time.process_time()
-    t_sa = now + KONFIG["porsi_sa"] * (batas - now)
+    ketat = problem.budget <= 5 * problem.n  # tight: budget FE yang membatasi; normal: wall time yang membatasi
+    t_sa = now + KONFIG["porsi_sa" if ketat else "porsi_sa_n"] * (batas - now)
     R = KONFIG["rantai"]
     snaps = []
     for r in range(R):

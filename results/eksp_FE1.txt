@@ -1,0 +1,79 @@
+36 run baru (4 solver × 3 instance × 3 seed, sisanya dari cache), paralel=1
+[1/36] kalibra_w75          P-G-N seed=1  OK   F=1.1575  FE=4948/12000  37.6s  (38s total)
+[2/36] kalibra_w75          P-G-N seed=2  OK   F=1.1383  FE=4783/12000  37.7s  (75s total)
+[3/36] kalibra_w75          P-G-N seed=3  OK   F=1.1644  FE=4910/12000  37.6s  (113s total)
+[4/36] kalibra_w75          P-R-N seed=1  OK   F=0.9837  FE=6346/16000  60.2s  (173s total)
+[5/36] kalibra_w75          P-R-N seed=2  OK   F=0.9598  FE=6339/16000  60.1s  (233s total)
+[6/36] kalibra_w75          P-R-N seed=3  OK   F=0.9593  FE=6245/16000  60.2s  (293s total)
+[7/36] kalibra_w75          P-S-N seed=1  OK   F=1.4845  FE=5228/12000  37.7s  (331s total)
+[8/36] kalibra_w75          P-S-N seed=2  OK   F=1.4913  FE=5308/12000  37.7s  (369s total)
+[9/36] kalibra_w75          P-S-N seed=3  OK   F=1.4934  FE=5349/12000  37.6s  (406s total)
+[10/36] kalibra_w82          P-G-N seed=1  OK   F=1.1694  FE=5608/12000  41.1s  (448s total)
+[11/36] kalibra_w82          P-G-N seed=2  OK   F=1.1883  FE=5575/12000  41.1s  (489s total)
+[12/36] kalibra_w82          P-G-N seed=3  OK   F=1.1849  FE=5632/12000  41.1s  (530s total)
+[13/36] kalibra_w82          P-R-N seed=1  OK   F=0.9399  FE=7269/16000  65.7s  (596s total)
+[14/36] kalibra_w82          P-R-N seed=2  OK   F=0.9293  FE=7314/16000  65.8s  (661s total)
+[15/36] kalibra_w82          P-R-N seed=3  OK   F=0.9258  FE=7340/16000  65.7s  (727s total)
+[16/36] kalibra_w82          P-S-N seed=1  OK   F=1.4824  FE=6105/12000  41.1s  (768s total)
+[17/36] kalibra_w82          P-S-N seed=2  OK   F=1.4875  FE=6174/12000  41.1s  (809s total)
+[18/36] kalibra_w82          P-S-N seed=3  OK   F=1.4825  FE=6228/12000  41.1s  (851s total)
+[19/36] kalibra_w82_sa35     P-G-N seed=1  OK   F=1.1352  FE=6820/12000  41.1s  (892s total)
+[20/36] kalibra_w82_sa35     P-G-N seed=2  OK   F=1.1615  FE=6633/12000  41.2s  (933s total)
+[21/36] kalibra_w82_sa35     P-G-N seed=3  OK   F=1.1363  FE=6650/12000  41.2s  (974s total)
+[22/36] kalibra_w82_sa35     P-R-N seed=1  OK   F=0.9434  FE=8732/16000  65.7s  (1040s total)
+[23/36] kalibra_w82_sa35     P-R-N seed=2  OK   F=0.9304  FE=8450/16000  65.7s  (1105s total)
+[24/36] kalibra_w82_sa35     P-R-N seed=3  OK   F=0.9344  FE=8565/16000  65.7s  (1171s total)
+[25/36] kalibra_w82_sa35     P-S-N seed=1  OK   F=1.4843  FE=7155/12000  41.1s  (1212s total)
+[26/36] kalibra_w82_sa35     P-S-N seed=2  OK   F=1.4872  FE=7266/12000  41.1s  (1253s total)
+[27/36] kalibra_w82_sa35     P-S-N seed=3  OK   F=1.4843  FE=7241/12000  41.1s  (1295s total)
+[28/36] kalibra_w82_sa15     P-G-N seed=1  OK   F=1.1434  FE=7249/12000  41.1s  (1336s total)
+[29/36] kalibra_w82_sa15     P-G-N seed=2  OK   F=1.1535  FE=7342/12000  41.1s  (1377s total)
+[30/36] kalibra_w82_sa15     P-G-N seed=3  OK   F=1.1574  FE=7521/12000  41.2s  (1418s total)
+[31/36] kalibra_w82_sa15     P-R-N seed=1  OK   F=0.9493  FE=9749/16000  65.7s  (1484s total)
+[32/36] kalibra_w82_sa15     P-R-N seed=2  OK   F=0.933  FE=9764/16000  65.8s  (1549s total)
+[33/36] kalibra_w82_sa15     P-R-N seed=3  OK   F=0.9311  FE=9833/16000  65.7s  (1615s total)
+[34/36] kalibra_w82_sa15     P-S-N seed=1  OK   F=1.4822  FE=7946/12000  41.1s  (1656s total)
+[35/36] kalibra_w82_sa15     P-S-N seed=2  OK   F=1.487  FE=8162/12000  41.1s  (1697s total)
+[36/36] kalibra_w82_sa15     P-S-N seed=3  OK   F=1.4875  FE=8133/12000  41.1s  (1739s total)
+
+(disimpan: /home/khosy/playground/soka/fp-soka/results/summary.txt, /home/khosy/playground/soka/fp-soka/results/runs.csv, /home/khosy/playground/soka/fp-soka/results/cache.jsonl)
+====================================================================================================
+RINGKASAN (perkiraan dari public instance; nilai graded memakai 9 hidden instance)
+====================================================================================================
+solver                 Nilai Huruf      Q      S      E      K   lengkap  catatan
+kalibra_w82_sa35          86     A   87.8   95.2   84.0   77.7   3/3      
+kalibra_w82_sa15          86     A   86.2   97.1   83.1   78.1   3/3      
+kalibra_w82               84    AB   84.2   97.4   82.3   76.7   3/3      
+kalibra_w75               83    AB   83.3   91.6   81.3   77.6   3/3      
+
+QUALITY (Q) per instance  [random 10 · heuristic 50 · GA 80 · BKS 100]
+solver                    P-G-N    P-R-N    P-S-N
+kalibra_w75                82.9     80.5     86.4
+kalibra_w82                76.1     88.0     88.4
+kalibra_w82_sa35           88.7     86.8     88.0
+kalibra_w82_sa15           84.0     87.1     87.4
+
+COMPLIANCE (K) per instance  [random 0 · heuristic 50 · paling patuh 100]
+solver                    P-G-N    P-R-N    P-S-N
+kalibra_w75                74.8     83.7     74.4
+kalibra_w82                75.3     80.5     74.4
+kalibra_w82_sa35           77.6     81.1     74.2
+kalibra_w82_sa15           78.8     81.3     74.4
+
+DETAIL per sel: fitness median | Q | S | E (Q@10/25/50%) | K | FE terpakai | task telat | wall max | status
+-- kalibra_w75
+   P-G-N   F=1.157    Q= 82.9 S= 89.9 E= 81.1 (77/80/83) K= 74.8 FE= 40.9% telat=44   wall= 37.7s seed=3 
+   P-R-N   F=0.9598   Q= 80.5 S= 85.0 E= 75.8 (73/77/80) K= 83.7 FE= 39.6% telat=55   wall= 60.2s seed=3 
+   P-S-N   F=1.491    Q= 86.4 S=100.0 E= 86.9 (86/86/87) K= 74.4 FE= 44.2% telat=33   wall= 37.7s seed=3 
+-- kalibra_w82
+   P-G-N   F=1.185    Q= 76.1 S= 95.6 E= 75.2 (73/75/76) K= 75.3 FE= 46.7% telat=39   wall= 41.1s seed=3 
+   P-R-N   F=0.9293   Q= 88.0 S= 96.7 E= 83.8 (80/84/88) K= 80.5 FE= 45.7% telat=65   wall= 65.8s seed=3 
+   P-S-N   F=1.482    Q= 88.4 S=100.0 E= 88.1 (88/88/89) K= 74.4 FE= 51.4% telat=32   wall= 41.1s seed=3 
+-- kalibra_w82_sa35
+   P-G-N   F=1.136    Q= 88.7 S= 87.5 E= 82.6 (79/85/88) K= 77.6 FE= 55.4% telat=38   wall= 41.2s seed=3 
+   P-R-N   F=0.9344   Q= 86.8 S= 98.1 E= 81.8 (78/82/86) K= 81.1 FE= 53.5% telat=60   wall= 65.7s seed=3 
+   P-S-N   F=1.484    Q= 88.0 S=100.0 E= 87.5 (87/87/88) K= 74.2 FE= 60.3% telat=32   wall= 41.1s seed=3 
+-- kalibra_w82_sa15
+   P-G-N   F=1.153    Q= 84.0 S= 99.7 E= 81.6 (78/81/84) K= 78.8 FE= 61.2% telat=35   wall= 41.2s seed=3 
+   P-R-N   F=0.933    Q= 87.1 S= 91.7 E= 80.2 (75/79/86) K= 81.3 FE= 61.0% telat=58   wall= 65.8s seed=3 
+   P-S-N   F=1.487    Q= 87.4 S=100.0 E= 87.4 (87/87/87) K= 74.4 FE= 67.8% telat=32   wall= 41.1s seed=3 
