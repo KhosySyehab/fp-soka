@@ -1,0 +1,16 @@
+[kalibra] n=600 m=40 budget=12000 cpu_limit=25.0s ΣL̂/Σest=1.099
+[kalibra]   edd-mct/est  surrogate=1.3936 aktual=1.396 pelanggaran~0.0491
+[kalibra]   edd-mct/kal  surrogate=1.3695 aktual=1.37 pelanggaran~0.0576
+[kalibra]   maxmin/est   surrogate=1.3113 aktual=1.299 pelanggaran~0.1577
+[kalibra]   maxmin/kal   surrogate=1.2388 aktual=1.34 pelanggaran~0.1753
+[kalibra]   minmin/kal   surrogate=1.3452 aktual=1.395 pelanggaran~0.1410
+[kalibra]   greedy/est   surrogate=1.3775 aktual=1.368 pelanggaran~0.0484
+[kalibra]   greedy/kal   surrogate=1.2525 aktual=1.268 pelanggaran~0.0749
+[kalibra] A selesai: terbaik greedy/kal (1.2792398208994658), titik awal SA ['greedy/kal', 'maxmin/est', 'maxmin/kal', 'greedy/est', 'edd-mct/kal', 'edd-mct/est'], cpu=0.32s
+[kalibra] SA: 67584 langkah, diterima 8420, T0=9.39e-04, surrogate 1.1235, snapshot 17
+[kalibra] SA: 55808 langkah, diterima 7349, T0=5.95e-04, surrogate 1.1197, snapshot 24
+[kalibra] SA: 53248 langkah, diterima 11331, T0=3.06e-03, surrogate 1.1191, snapshot 19
+[kalibra] SA: 63488 langkah, diterima 7279, T0=6.85e-04, surrogate 1.1215, snapshot 23
+[kalibra] C: 83 snapshot dinilai, terbaik aktual 1.193 (pilihan: fitness 1.193, skor 1.2116), FE=90
+[kalibra] LS-FE: 373 putaran, 260 perbaikan, aktual 1.138
+[kalibra] selesai: pilihan fitness=1.138 skor=1.1481 (fitness min 1.138) FE=6033/12000 cpu=13.92s wall=41.0s

@@ -2,17 +2,18 @@
 RINGKASAN (perkiraan dari public instance; nilai graded memakai 9 hidden instance)
 ====================================================================================================
 solver                 Nilai Huruf      Q      S      E      K   lengkap  catatan
-kalibra                   83    AB   82.2  100.0   79.9   79.0   2/2      
+kalibra                   94     A   98.1  100.0   93.1   75.9   3/3      
 
 QUALITY (Q) per instance  [random 10 · heuristic 50 · GA 80 · BKS 100]
-solver                    P-G-T    P-S-T
-kalibra                    81.8     82.6
+solver                    P-G-T    P-R-T    P-S-T
+kalibra                    96.6     99.9     97.9
 
 COMPLIANCE (K) per instance  [random 0 · heuristic 50 · paling patuh 100]
-solver                    P-G-T    P-S-T
-kalibra                    76.8     81.2
+solver                    P-G-T    P-R-T    P-S-T
+kalibra                    72.4     70.2     85.0
 
 DETAIL per sel: fitness median | Q | S | E (Q@10/25/50%) | K | FE terpakai | task telat | wall max | status
 -- kalibra
-   P-G-T   F=1.151    Q= 81.8 S=100.0 E= 77.6 (74/79/80) K= 76.8 FE=100.0% telat=15   wall= 10.3s seed=1 
-   P-S-T   F=1.511    Q= 82.6 S=100.0 E= 82.1 (81/82/83) K= 81.2 FE=100.0% telat=27   wall= 10.2s seed=1 
+   P-G-T   F=1.084    Q= 96.6 S=100.0 E= 84.9 (65/95/95) K= 72.4 FE=100.0% telat=20   wall= 14.0s seed=1 
+   P-R-T   F=1.403    Q= 99.9 S=100.0 E= 98.6 (96/100/100) K= 70.2 FE=100.0% telat=31   wall= 29.3s seed=1 
+   P-S-T   F=1.439    Q= 97.9 S=100.0 E= 95.9 (92/98/98) K= 85.0 FE=100.0% telat=22   wall= 13.9s seed=1 

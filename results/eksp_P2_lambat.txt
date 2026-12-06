@@ -1,0 +1,38 @@
+9 run baru (2 solver × 3 instance × 3 seed, sisanya dari cache), paralel=1
+[1/9] kalibra_v5a          P-G-N seed=1  OK   F=1.1065  FE=3384/12000  41.2s  (40s total)
+[2/9] kalibra_v5a          P-G-N seed=2  OK   F=1.1095  FE=3402/12000  41.2s  (81s total)
+[3/9] kalibra_v5a          P-G-N seed=3  OK   F=1.1061  FE=3380/12000  41.2s  (121s total)
+[4/9] kalibra_v5a          P-R-N seed=1  OK   F=0.9014  FE=4268/16000  65.8s  (185s total)
+[5/9] kalibra_v5a          P-R-N seed=2  OK   F=0.9009  FE=4012/16000  65.9s  (249s total)
+[6/9] kalibra_v5a          P-R-N seed=3  OK   F=0.909  FE=4219/16000  66.0s  (313s total)
+[7/9] kalibra_v5a          P-S-N seed=1  OK   F=1.4482  FE=3673/12000  41.3s  (353s total)
+[8/9] kalibra_v5a          P-S-N seed=2  OK   F=1.4483  FE=3619/12000  41.2s  (394s total)
+[9/9] kalibra_v5a          P-S-N seed=3  OK   F=1.4496  FE=3618/12000  41.2s  (434s total)
+
+(disimpan: /home/khosy/playground/soka/fp-soka/results/summary.txt, /home/khosy/playground/soka/fp-soka/results/runs.csv, /home/khosy/playground/soka/fp-soka/results/cache.jsonl)
+====================================================================================================
+RINGKASAN (perkiraan dari public instance; nilai graded memakai 9 hidden instance)
+====================================================================================================
+solver                 Nilai Huruf      Q      S      E      K   lengkap  catatan
+kalibra_v5a               94     A   96.0  100.0   95.6   77.2   3/3      
+kalibra_w82_sa35          86     A   87.8   95.2   84.0   77.7   3/3      
+
+QUALITY (Q) per instance  [random 10 · heuristic 50 · GA 80 · BKS 100]
+solver                    P-G-N    P-R-N    P-S-N
+kalibra_v5a                96.9     94.9     96.1
+kalibra_w82_sa35           88.7     86.8     88.0
+
+COMPLIANCE (K) per instance  [random 0 · heuristic 50 · paling patuh 100]
+solver                    P-G-N    P-R-N    P-S-N
+kalibra_v5a                76.0     81.4     74.2
+kalibra_w82_sa35           77.6     81.1     74.2
+
+DETAIL per sel: fitness median | Q | S | E (Q@10/25/50%) | K | FE terpakai | task telat | wall max | status
+-- kalibra_v5a
+   P-G-N   F=1.106    Q= 96.9 S=100.0 E= 96.8 (97/97/97) K= 76.0 FE= 28.2% telat=39   wall= 41.2s seed=3 
+   P-R-N   F=0.9014   Q= 94.9 S=100.0 E= 94.0 (94/95/95) K= 81.4 FE= 26.4% telat=59   wall= 66.0s seed=3 
+   P-S-N   F=1.448    Q= 96.1 S=100.0 E= 96.0 (96/96/96) K= 74.2 FE= 30.2% telat=31   wall= 41.3s seed=3 
+-- kalibra_w82_sa35
+   P-G-N   F=1.136    Q= 88.7 S= 87.5 E= 82.6 (79/85/88) K= 77.6 FE= 55.4% telat=38   wall= 41.2s seed=3 
+   P-R-N   F=0.9344   Q= 86.8 S= 98.1 E= 81.8 (78/82/86) K= 81.1 FE= 53.5% telat=60   wall= 65.7s seed=3 
+   P-S-N   F=1.484    Q= 88.0 S=100.0 E= 87.5 (87/87/88) K= 74.2 FE= 60.3% telat=32   wall= 41.1s seed=3 

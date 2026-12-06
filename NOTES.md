@@ -225,3 +225,58 @@ SA lebih pendek tetap cukup karena SA sudah konvergen; LS-FE (diputuskan fitness
 **Keputusan:** `wall = 0,82`, `porsi_sa_n = 0,35` (v4). Bukan 0,15: emulasi tidak memperlambat CPU solver, padahal di
 server SA sudah hanya dapat ±½ langkah → 0,15 di server = SA sangat pendek (berisiko). Cadangan waktu di server:
 P-G-N ±41 + 1,7 s overhead = ±43/50 s; budget ketat tidak berubah (porsi_sa tetap 0,6).
+**Konfirmasi v4 di server (test run, 1 seed acak):** P-G-N FE 4.353 → 6.033, waktu 41,7/50 s, F 1,150 → 1,138
+(Q 84,9 → 88,2). P-R-N FE 5.158 → 6.900, waktu 66,3/80 s, F 0,9504 → 0,9565 (Q 82,8 → 81,3; dalam rentang derau seed
+lokal 0,925–0,968 — snapshot awal kebetulan lebih buruk 1,013 vs 0,988, LS-FE justru memperbaiki lebih banyak:
+−0,057 vs −0,037). Overhead server di luar wall solver ±0,7 s. CloudSim match. → v4 dipakai untuk graded #1.
+
+## 2026-12-05 · Graded #1 & uji kelayakan identifikasi probe (eksp P1)
+**Graded #1 (v4, 4 Des 09:52):** 82 (AB), Q 83,1 · S 94,8 · E 80,3 · K 73,4 — peringkat 12. Terlemah: n=1000
+(H-S3 Q 67, H-G3 S 71): FE terpakai hanya 26% (normal) / 80–86% (H-R3 ketat) karena dibatasi wall time.
+**Leaderboard:** tim Q 94–99 hampir semua memakai identifikasi panjang task lewat FE ("probe", "system identification",
+"ballast weighing"). Plafon pendekatan koreksi-statistik kita: galat per task tetap ±15–20% (Bayes).
+**Ide probe (versi kita, `tools/probe_feas.py`):** VM probe v = VM paling lambat yang eligible. Jadwal dasar B_v = jadwal
+heuristik, v dikosongkan lalu diberi "pemberat" sampai v selesai ±1,25× lebih lambat dari VM lain (v pasti penentu
+makespan). Probe task i = B_v + task i dipindah ke v (urutan terakhir) → makespan naik L_i/mips_v. Δ = F(probe) − F(B_v)
+(dibulatkan 4 angka penting). L_i didapat dengan INVERSI MODEL: cari x sehingga selisih Fsim (surrogate penuh dengan L̂,
+L_i = x) = Δ, bisection; 3 sapuan Jacobi (L̂ ← hasil). Biaya ≈ 1 FE/task + 1 FE/jadwal dasar (≈ 1,0n FE).
+Dua VM probe per kelas RAM (pemberat VM satu diprobe di VM lain); kelas RAM besar memakai VM 2-PE.
+**Hasil P1** (Spearman surrogate vs fitness aktual, 300 tetangga jadwal bagus; galat = |L̂/L − 1|):
+
+| Instance | Spearman est | Bayes | **probe** | galat median Bayes → probe | FE |
+|---|---|---|---|---|---|
+| P-G-T | 0,650 | 0,674 | **0,973** | 0,197 → 0,013 | 302 |
+| P-G-N | 0,754 | 0,914 | **0,979** | 0,180 → 0,007 | 602 |
+| P-R-T | 0,893 | 0,924 | **0,998** | 0,152 → 0,024 | 502 |
+| P-R-N | 0,583 | 0,765 | **0,985** | 0,150 → 0,007 | 806 |
+| P-S-T | 0,951 | 0,904 | **0,999** | 0,147 → 0,051 | 302 |
+| P-S-N | 0,982 | 0,976 | **1,000** | 0,133 → 0,121 | 602 |
+
+Resolusi: F ≈ 1,2–2,4 → satuan pembulatan 0,001 → ΔL ≈ 0,001·mips_v·M_LB/0,35. Task besar (yang menentukan makespan &
+biaya) teridentifikasi ±0,1–1%; task kecil SYN/SDSC tidak (galat 40–90%) — di sana prior Bayes lebih baik. Menjepit L̂
+Bayes ke interval probe ("gabung") membantu task kecil tapi merugikan task yang terukur presisi → pakai aturan: interval
+sempit → nilai probe, interval lebar → Bayes dijepit. Spearman praktis sama.
+**Kesimpulan:** layak. Catatan untuk solver: inversi offline 20–120 s (surrogate penuh) → di solver perlu inversi cepat
+(evaluasi delta per VM + Newton/secant).
+
+## 2026-12-05 · v5a: identifikasi probe di solver (eksp P2)
+**Implementasi** (`identifikasi()`, bagian 6b): sama seperti P1, tetapi inversi memakai evaluasi DELTA Jadwal (hanya VM
+asal & VM probe yang disimulasikan ulang) → ±1–2 s CPU untuk n=800 (offline 120 s). Setelah identifikasi: surrogate
+memakai L_id, 4 heuristik dibangun ulang dengan L_id (dinilai FE), lalu SA → saring snapshot → LS-FE seperti v4.
+**Bug & perbaikan:** selisih fitness probe TIDAK monoton di x — bila x sangat besar, task i juga menjadi penentu
+makespan di jadwal DASAR (VM asalnya) sehingga selisih turun lagi → akar palsu (P-S-T: task 30 jt MI teridentifikasi
+1,5 miliar, surrogate 33). Solusi `akar_dekat()`: pindai grid log 13 titik di [0,2; 5]×prior, ambil perubahan tanda
+terdekat ke prior, lalu regula falsi (Illinois). Alat debug: `tools/probe_debug.py`.
+**Hasil P2** (6 instance × 3 seed, kecepatan lokal; dan instance normal dengan `--fe-lambat 4`):
+
+| Solver | Nilai | Q | S | E | K |
+|---|---|---|---|---|---|
+| v3 (e15) | 84 | 84,1 | 93,7 | 81,4 | 76,4 |
+| **v5a** | **93** | **97,4** | **100** | 89,2 | 77,4 |
+| v4 (w82_sa35), normal, lambat×4 | 86 | 87,8 | 95,2 | 84,0 | 77,7 |
+| **v5a**, normal, lambat×4 | **94** | 96,0 | 100 | 95,6 | 77,2 |
+
+Q per instance v5a: P-G-T 97,6 · P-G-N 96,5 · P-R-T 100 · P-R-N 95,5 · P-S-T 98,6 · P-S-N 96,2. S = 100 di semua.
+**Kelemahan tersisa:** (1) E di instance KETAT: Q@10% = 50 karena checkpoint 10% (0,5n FE) jatuh di tengah fase
+probe (best-so-far masih heuristik) → E ±82. (2) K ±77 tak berubah. P-R-T sudah Q=100 (fitness ≤ BKS) — di sana
+fitness lebih baik tak menambah Q, jadi bobot kepatuhan bisa dinaikkan "gratis".
