@@ -15,3 +15,84 @@
 [14/43] kalibra_v5b_e03      P-R-T seed=1  OK   F=1.4023  FE=2500/2500  28.5s  (424s total)
 [15/43] kalibra_v5b_e03      P-R-T seed=2  OK   F=1.401  FE=2500/2500  29.2s  (453s total)
 [16/43] kalibra_v5b_e03      P-R-T seed=3  OK   F=1.4022  FE=2500/2500  28.8s  (482s total)
+[17/43] kalibra_v5b_e03      P-R-N seed=1  OK   F=0.9005  FE=5771/16000  65.9s  (548s total)
+[18/43] kalibra_v5b_e03      P-R-N seed=2  OK   F=0.9019  FE=5781/16000  65.8s  (614s total)
+[19/43] kalibra_v5b_e03      P-R-N seed=3  OK   F=0.9013  FE=5684/16000  65.9s  (679s total)
+[20/43] kalibra_v5b_e03      P-S-T seed=1  OK   F=1.4384  FE=1500/1500  13.7s  (693s total)
+[21/43] kalibra_v5b_e03      P-S-T seed=2  OK   F=1.4379  FE=1500/1500  13.7s  (707s total)
+[22/43] kalibra_v5b_e03      P-S-T seed=3  OK   F=1.4354  FE=1500/1500  14.5s  (721s total)
+[23/43] kalibra_v5b_e03      P-S-N seed=1  OK   F=1.4509  FE=4588/12000  41.2s  (763s total)
+[24/43] kalibra_v5b_e03      P-S-N seed=2  OK   F=1.4501  FE=4751/12000  41.2s  (804s total)
+[25/43] kalibra_v5b_e03      P-S-N seed=3  OK   F=1.4571  FE=4746/12000  41.2s  (845s total)
+[26/43] kalibra_v5b_e06      P-G-T seed=1  OK   F=1.0841  FE=1500/1500  13.5s  (859s total)
+[27/43] kalibra_v5b_e06      P-G-T seed=2  OK   F=1.0833  FE=1500/1500  13.8s  (872s total)
+[28/43] kalibra_v5b_e06      P-G-T seed=3  OK   F=1.0825  FE=1500/1500  13.5s  (886s total)
+[29/43] kalibra_v5b_e06      P-G-N seed=1  OK   F=1.1094  FE=4695/12000  41.2s  (927s total)
+[30/43] kalibra_v5b_e06      P-G-N seed=2  OK   F=1.1074  FE=4745/12000  41.3s  (969s total)
+[31/43] kalibra_v5b_e06      P-G-N seed=3  OK   F=1.1064  FE=4633/12000  41.2s  (1010s total)
+[32/43] kalibra_v5b_e06      P-R-T seed=1  OK   F=1.401  FE=2500/2500  29.0s  (1039s total)
+[33/43] kalibra_v5b_e06      P-R-T seed=2  OK   F=1.4023  FE=2500/2500  29.2s  (1068s total)
+[34/43] kalibra_v5b_e06      P-R-T seed=3  OK   F=1.4014  FE=2500/2500  28.9s  (1097s total)
+[35/43] kalibra_v5b_e06      P-R-N seed=1  OK   F=0.9783  FE=5651/16000  65.9s  (1163s total)
+[36/43] kalibra_v5b_e06      P-R-N seed=2  OK   F=0.9822  FE=5707/16000  65.9s  (1229s total)
+[37/43] kalibra_v5b_e06      P-R-N seed=3  OK   F=0.9717  FE=5677/16000  65.9s  (1294s total)
+[38/43] kalibra_v5b_e06      P-S-T seed=1  OK   F=1.4382  FE=1500/1500  13.7s  (1308s total)
+[39/43] kalibra_v5b_e06      P-S-T seed=2  OK   F=1.4418  FE=1500/1500  13.5s  (1322s total)
+[40/43] kalibra_v5b_e06      P-S-T seed=3  OK   F=1.434  FE=1500/1500  13.5s  (1335s total)
+[41/43] kalibra_v5b_e06      P-S-N seed=1  OK   F=1.4528  FE=4848/12000  41.2s  (1376s total)
+[42/43] kalibra_v5b_e06      P-S-N seed=2  OK   F=1.4463  FE=4749/12000  41.2s  (1418s total)
+[43/43] kalibra_v5b_e06      P-S-N seed=3  OK   F=1.4413  FE=4753/12000  41.2s  (1459s total)
+
+(disimpan: /home/khosy/playground/soka/fp-soka/results/summary.txt, /home/khosy/playground/soka/fp-soka/results/runs.csv, /home/khosy/playground/soka/fp-soka/results/cache.jsonl)
+====================================================================================================
+RINGKASAN (perkiraan dari public instance; nilai graded memakai 9 hidden instance)
+====================================================================================================
+solver                 Nilai Huruf      Q      S      E      K   lengkap  catatan
+kalibra_v5b_e015          94     A   97.3  100.0   94.9   78.3   6/6      
+kalibra_v5b_e03           94     A   97.1  100.0   94.6   79.1   6/6      
+kalibra_v5a               93     A   97.4  100.0   89.2   77.4   6/6      
+kalibra_v5b_e06           92     A   94.0  100.0   91.9   78.3   6/6      
+
+QUALITY (Q) per instance  [random 10 · heuristic 50 · GA 80 · BKS 100]
+solver                    P-G-T    P-G-N    P-R-T    P-R-N    P-S-T    P-S-N
+kalibra_v5b_e015           97.3     96.4    100.0     95.3     98.8     96.2
+kalibra_v5b_e03            97.0     96.9    100.0     94.9     98.2     95.5
+kalibra_v5b_e06            96.9     96.6    100.0     76.0     98.1     96.6
+kalibra_v5a                97.6     96.5    100.0     95.5     98.6     96.2
+
+COMPLIANCE (K) per instance  [random 0 · heuristic 50 · paling patuh 100]
+solver                    P-G-T    P-G-N    P-R-T    P-R-N    P-S-T    P-S-N
+kalibra_v5b_e015           78.7     77.9     72.2     82.2     84.7     73.9
+kalibra_v5b_e03            79.5     79.0     71.3     84.1     85.6     75.0
+kalibra_v5b_e06            79.0     82.4     72.2     74.9     85.5     75.8
+kalibra_v5a                77.6     77.0     70.6     82.1     85.2     72.1
+
+DETAIL per sel: fitness median | Q | S | E (Q@10/25/50%) | K | FE terpakai | task telat | wall max | status
+-- kalibra_v5b_e015
+   P-G-T   F=1.081    Q= 97.3 S=100.0 E= 87.4 (72/95/96) K= 78.7 FE=100.0% telat=14   wall= 14.5s seed=3 
+   P-G-N   F=1.108    Q= 96.4 S=100.0 E= 96.4 (96/96/97) K= 77.9 FE= 38.4% telat=38   wall= 41.3s seed=3 
+   P-R-T   F=1.401    Q=100.0 S=100.0 E= 98.2 (96/100/100) K= 72.2 FE=100.0% telat=28   wall= 28.9s seed=3 
+   P-R-N   F=0.8997   Q= 95.3 S=100.0 E= 95.1 (95/95/95) K= 82.2 FE= 34.3% telat=57   wall= 65.9s seed=3 
+   P-S-T   F=1.435    Q= 98.8 S=100.0 E= 96.1 (93/98/99) K= 84.7 FE=100.0% telat=22   wall= 13.9s seed=3 
+   P-S-N   F=1.448    Q= 96.2 S=100.0 E= 96.2 (96/96/96) K= 73.9 FE= 39.6% telat=29   wall= 41.3s seed=3 
+-- kalibra_v5b_e03
+   P-G-T   F=1.083    Q= 97.0 S=100.0 E= 85.7 (64/96/97) K= 79.5 FE=100.0% telat=14   wall= 13.6s seed=3 
+   P-G-N   F=1.106    Q= 96.9 S=100.0 E= 96.9 (96/97/97) K= 79.0 FE= 39.0% telat=35   wall= 41.2s seed=3 
+   P-R-T   F=1.402    Q=100.0 S=100.0 E= 98.4 (96/100/100) K= 71.3 FE=100.0% telat=30   wall= 29.2s seed=3 
+   P-R-N   F=0.9013   Q= 94.9 S=100.0 E= 94.0 (93/94/95) K= 84.1 FE= 36.1% telat=51   wall= 65.9s seed=3 
+   P-S-T   F=1.438    Q= 98.2 S=100.0 E= 97.2 (95/98/98) K= 85.6 FE=100.0% telat=21   wall= 14.5s seed=3 
+   P-S-N   F=1.451    Q= 95.5 S=100.0 E= 95.2 (96/96/96) K= 75.0 FE= 39.6% telat=30   wall= 41.2s seed=3 
+-- kalibra_v5b_e06
+   P-G-T   F=1.083    Q= 96.9 S=100.0 E= 87.0 (66/95/96) K= 79.0 FE=100.0% telat=15   wall= 13.8s seed=3 
+   P-G-N   F=1.107    Q= 96.6 S=100.0 E= 96.4 (96/96/97) K= 82.4 FE= 39.1% telat=31   wall= 41.3s seed=3 
+   P-R-T   F=1.401    Q=100.0 S=100.0 E= 98.6 (96/100/100) K= 72.2 FE=100.0% telat=28   wall= 29.2s seed=3 
+   P-R-N   F=0.9783   Q= 76.0 S=100.0 E= 75.8 (75/76/76) K= 74.9 FE= 35.5% telat=69   wall= 65.9s seed=3 
+   P-S-T   F=1.438    Q= 98.1 S=100.0 E= 96.9 (94/98/98) K= 85.5 FE=100.0% telat=22   wall= 13.7s seed=3 
+   P-S-N   F=1.446    Q= 96.6 S=100.0 E= 96.5 (97/97/97) K= 75.8 FE= 39.6% telat=29   wall= 41.2s seed=3 
+-- kalibra_v5a
+   P-G-T   F=1.08     Q= 97.6 S=100.0 E= 81.8 (52/96/97) K= 77.6 FE=100.0% telat=16   wall= 13.6s seed=3 
+   P-G-N   F=1.108    Q= 96.5 S=100.0 E= 96.5 (96/96/97) K= 77.0 FE= 39.3% telat=39   wall= 41.3s seed=3 
+   P-R-T   F=1.402    Q=100.0 S=100.0 E= 83.3 (50/100/100) K= 70.6 FE=100.0% telat=31   wall= 28.5s seed=3 
+   P-R-N   F=0.8991   Q= 95.5 S=100.0 E= 95.1 (95/95/95) K= 82.1 FE= 35.6% telat=56   wall= 65.9s seed=3 
+   P-S-T   F=1.436    Q= 98.6 S=100.0 E= 82.3 (50/99/99) K= 85.2 FE=100.0% telat=21   wall= 13.5s seed=3 
+   P-S-N   F=1.448    Q= 96.2 S=100.0 E= 96.2 (96/96/96) K= 72.1 FE= 40.2% telat=32   wall= 41.3s seed=3 

@@ -50,6 +50,11 @@ t = time.process_time()
 tm = K.Penimbang(prob, Lh, a0, p0, fe, K.KONFIG["margin"])
 tm.ukur(len(tm.antre))
 Lid, k = tm.hitung(K.KONFIG["sapuan"]), len(tm.obs)
+if len(sys.argv) > 3:  # ambang timbang ulang
+    e0 = np.abs(Lid - L).sum() / L.sum()
+    nu = tm.ukur_ulang(Lid, float(sys.argv[3]))
+    Lid = tm.hitung(K.KONFIG["sapuan"])
+    print(f"timbang ulang {nu} task (ambang {sys.argv[3]}): galat berbobot {e0:.4f} → {np.abs(Lid - L).sum() / L.sum():.4f}")
 print(f"{name}: {k} task ditimbang, FE {fe.ev.used}, cpu {time.process_time() - t:.2f}s")
 r = Lid / L
 for nm, X in (("bayes", Lh), ("id", Lid)):

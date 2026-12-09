@@ -19,6 +19,7 @@ Semua log ke stderr (stdout dipakai protokol SDK).
 """
 from __future__ import annotations
 
+import heapq
 import math
 import os
 import sys
@@ -45,13 +46,16 @@ T_MULAI_WALL = time.monotonic()  # jam dinding sejak proses mulai (harness juga 
 #   wall        : LS-FE berhenti pada wall × time_limit_s (cadangan untuk overhead harness/server)
 #   probe/margin/sapuan : identifikasi panjang task (6b); margin = selesai VM probe ÷ makespan VM lain di jadwal
 #                 dasar; sapuan = jumlah putaran inversi
+#   p_mh        : peluang langkah URUT-MH (urutan Moore-Hodgson satu VM) di SA; 0 = mati (juga pemoles snapshot)
+#   p_telat     : peluang langkah PINDAH-TELAT (task telat → VM tempat ia tepat waktu) di SA; 0 = mati
+#   ulang       : timbang ulang task dengan setengah-lebar selang relatif > ulang (0 = mati)
 #   porsi_sa1   : porsi CPU untuk SA singkat di tengah fase probe (hanya bila probe tak muat sebelum checkpoint 10%)
 #   snap        : snapshot elite per rantai yang dinilai FE
 #   ls_pool / ls_batch : tetangga dibangkitkan / dinilai FE per putaran LS-FE
 #   ekstra_sla  : bobot TAMBAHAN untuk pelanggaran (SLA + 3·penalty) di objektif pencarian. Nilai judge memberi K
 #                 (kepatuhan) bobot 15% di luar fitness; dari anchor public instance, menukar fitness dengan kepatuhan
 #                 menguntungkan NILAI sampai bobot tambahan ±0,3 (lihat NOTES.md eksp K1). 0 = murni fitness.
-KONFIG = {"rantai": 4, "porsi_sa": 0.6, "porsi_sa_n": 0.35, "wall": 0.82, "probe": True, "margin": 1.25, "sapuan": 2, "porsi_sa1": 0.08, "snap": 24, "ls_pool": 200, "ls_batch": 16, "ekstra_sla": 0.15}
+KONFIG = {"rantai": 4, "porsi_sa": 0.6, "porsi_sa_n": 0.6, "wall": 0.82, "probe": True, "margin": 1.25, "sapuan": 2, "porsi_sa1": 0.08, "p_mh": 0.05, "p_telat": 0.0, "ulang": 0.005, "snap": 24, "ls_pool": 200, "ls_batch": 16, "ekstra_sla": 0.15}
 
 # ============================================================================ 1. model galat estimasi
 # r = est/aktual. Baris b = bin peringkat panjang AKTUAL di dalam instance (b=0: 5% task terpendek, b=19: 5%
@@ -440,6 +444,79 @@ class Jadwal:
                 a[i], p[i] = j, float(pos)
         return a, p
 
+    def urut_mh(self, j: int) -> list | None:
+        """Urutan Moore-Hodgson untuk VM 1-PE j: meminimalkan JUMLAH task telat (optimal untuk satu mesin).
+        Task diambil urut deadline (EDD); bila task terakhir telat, buang task TERLAMA dari himpunan tepat waktu
+        (heap) ke daftar telat. Hasil: task tepat waktu (EDD) lalu task telat urut terpendek dulu (SPT, menekan
+        total keterlambatan). VM multi-PE → None (algoritma ini hanya optimal untuk satu antrean)."""
+        if self.pes[j] != 1 or len(self.vm[j]) < 2:
+            return None
+        e, dl = self.etT[j], self.dl
+        edd = sorted(self.vm[j], key=lambda i: (dl[i], i))
+        heap, telat, t = [], set(), 0.0
+        for i in edd:
+            heapq.heappush(heap, (-e[i], i))
+            t += e[i]
+            if t > dl[i] + LATE_TOLERANCE_S:
+                q, k = heapq.heappop(heap)
+                t += q  # q = −ET task terlama
+                telat.add(k)
+        return [i for i in edd if i not in telat] + sorted(telat, key=lambda i: (e[i], i))
+
+    def poles_mh(self) -> int:
+        """Terapkan urutan Moore-Hodgson ke setiap VM 1-PE bila objektif membaik. Mengembalikan jumlah VM berubah."""
+        ubah = 0
+        for j in range(self.s.m):
+            baru = self.urut_mh(j)
+            if baru is not None and baru != self.vm[j]:
+                F, ring = self.coba({j: baru})
+                if F < self.f - 1e-12:
+                    self.terapkan({j: baru}, ring, F)
+                    ubah += 1
+        return ubah
+
+    def usul_telat(self, rng) -> dict | None:
+        """PINDAH-TELAT (langkah terarah buatan sendiri): ambil satu task yang TELAT dari VM acak yang punya task
+        telat, lalu pindahkan ke VM lain tempat task itu bisa selesai sebelum deadline bila disisipkan di posisi EDD.
+        Waktu selesai di VM tujuan diperkirakan = Σ ET task di depannya (dibagi jumlah PE untuk VM multi-PE)
+        + ET-nya sendiri; ketepatan sebenarnya tetap diputuskan oleh coba() (rumus fitness lengkap)."""
+        m, vm, dl = self.s.m, self.vm, self.dl
+        j = rng.randrange(m)
+        if self.ring[j][3] == 0:
+            return None
+        e, t, k_pe = self.etT[j], 0.0, self.pes[j]
+        telat = []
+        if k_pe == 1:
+            for i in vm[j]:
+                t += e[i]
+                if t > dl[i] + LATE_TOLERANCE_S:
+                    telat.append(i)
+        else:
+            f = [0.0] * k_pe
+            for i in vm[j]:
+                x = f.index(min(f))
+                f[x] += e[i]
+                if f[x] > dl[i] + LATE_TOLERANCE_S:
+                    telat.append(i)
+        if not telat:
+            return None
+        i = telat[rng.randrange(len(telat))]
+        tujuan = [v for v in self.el[i] if v != j]
+        rng.shuffle(tujuan)
+        d = dl[i]
+        for v in tujuan[:8]:  # cukup periksa beberapa VM acak
+            ev, lv, depan, pos = self.etT[v], vm[v], 0.0, len(vm[v])
+            for k, q in enumerate(lv):
+                if dl[q] > d:
+                    pos = k
+                    break
+                depan += ev[q]
+            if depan / self.pes[v] + ev[i] <= d:
+                lj = [q for q in vm[j] if q != i]
+                lv2 = lv[:pos] + [i] + lv[pos:]
+                return {j: lj, v: lv2}
+        return None
+
     # ----------------------------------------------------------------- langkah (neighbourhood)
     def usul(self, rng) -> dict | None:
         """Usulkan satu langkah acak → {j: daftar task baru} (atau None bila tak valid). Tiga jenis langkah:
@@ -448,6 +525,14 @@ class Jadwal:
           30% TUKAR  : dua task di VM berbeda bertukar tempat;
           25% URUT   : satu task dipindah posisinya di antrean VM yang sama (menggeser task telat)."""
         n, vm, assign = self.s.n, self.vm, self.assign
+        if rng.random() < KONFIG["p_mh"]:  # URUT-MH: susun ulang satu VM yang punya task telat (Moore-Hodgson)
+            j = rng.randrange(self.s.m)
+            if self.ring[j][3] == 0:
+                return None
+            baru = self.urut_mh(j)
+            return {j: baru} if baru is not None and baru != vm[j] else None
+        if rng.random() < KONFIG["p_telat"]:
+            return self.usul_telat(rng)
         r = rng.random()
         if r < 0.45:
             if rng.random() < 0.5:
@@ -639,7 +724,36 @@ def jadwal_dasar(sur: Surrogate, a0, p0, v: int, margin: float, larang: set):
             continue  # terlalu besar → coba task yang lebih kecil
         a[i] = v
         pemberat.append(int(i))
+    if sur.pes[v] > 1:
+        # VM multi-PE: task probe masuk ke PE yang paling cepat kosong. Bila beban PE timpang sebesar g, task yang
+        # lebih pendek dari g hanya "mengisi celah" tanpa menaikkan makespan → tak tertimbang. Maka celah ditutup
+        # dengan task pengisi: berulang, ambil task terbesar yang ET-nya ≤ celah.
+        et = sur.L / sur.mips[v]
+        bebas = sur.elig[:, v].copy()
+        bebas[list(larang)] = False
+        for _ in range(40):
+            f = beban_pe(sur, a, p0, v)
+            celah = max(f) - min(f)
+            if celah <= 0.002 * max(f):
+                break
+            ok = bebas & (a != v) & (et <= celah)
+            if not ok.any():
+                break
+            i = int(np.flatnonzero(ok)[np.argmax(et[ok])])
+            a[i] = v
+            pemberat.append(i)
     return a, pemberat
+
+
+def beban_pe(sur: Surrogate, a: np.ndarray, p0: np.ndarray, v: int) -> list:
+    """Waktu kosong tiap PE VM v setelah semua task-nya jalan (urut prio, lalu id)."""
+    idx = np.flatnonzero(a == v)
+    idx = idx[np.lexsort((idx, p0[idx]))]
+    f = [0.0] * int(sur.pes[v])
+    for i in idx.tolist():
+        k = f.index(min(f))
+        f[k] += sur.L[i] / sur.mips[v]
+    return f
 
 
 def akar_dekat(g, x0: float, tol: float, lo_f: float = 0.2, hi_f: float = 5.0, k: int = 13) -> float:
@@ -681,42 +795,49 @@ def akar_dekat(g, x0: float, tol: float, lo_f: float = 0.2, hi_f: float = 5.0, k
 
 
 class Penimbang:
-    """Identifikasi panjang task lewat probe, bisa bertahap:
-      __init__ : bangun jadwal dasar per VM probe + tetapkan VM probe tiap task, nilai jadwal dasar (FE);
-      ukur(k)  : kirim probe untuk k task berikutnya (urutan: L̂ terbesar duluan), 1 FE per task;
-      hitung() : inversi model untuk SEMUA task yang sudah ditimbang → L (task belum ditimbang tetap = prior).
+    """Identifikasi panjang task lewat probe, bertahap:
+      __init__     : bangun jadwal dasar per VM probe + tetapkan VM probe tiap task, nilai jadwal dasar (FE);
+      ukur(k)      : kirim probe untuk k task berikutnya (urutan: L̂ terbesar duluan), 1 FE per task;
+      hitung()     : inversi model untuk semua timbangan → L (task belum ditimbang tetap = prior);
+      ukur_ulang() : TIMBANG ULANG task yang selangnya masih lebar dengan jadwal dasar KEDUA (pemberat berbeda,
+                     dibangun dari L hasil identifikasi → PE VM multi-PE seimbang), lalu selang diiriskan.
     L_prior = L̂ Bayes: model awal dan cadangan untuk task yang tertimbang kasar (task kecil: satuan pembulatan
     fitness lebih besar daripada pengaruhnya)."""
 
     def __init__(self, problem, L_prior: np.ndarray, a0, p0, fe: ManajerFE, margin: float = 1.25):
         self.L_prior = L_prior.astype(float)
         self.sur = sur = Surrogate(problem, self.L_prior)
+        self.a0, self.margin = np.asarray(a0, dtype=np.int64), margin
         self.p0 = p0 = np.asarray(p0, dtype=float)
         self.fe = fe
         vms = pilih_vm_probe(sur)
-        self.dasar, larang = {}, set()
+        self.dasar, larang = {}, set()  # kunci → (assign jadwal dasar, himpunan pemberat, VM probe)
         for v in vms:
             a_d, pemb = jadwal_dasar(sur, a0, p0, v, margin, larang)
-            self.dasar[v] = (a_d, set(pemb))
+            self.dasar[v] = (a_d, set(pemb), v)
             larang |= set(pemb)
-        self.tugas = {}  # task → VM probe-nya (paling lambat yang eligible & task bukan pemberat di sana)
+        self.tugas = {}  # task → kunci jadwal dasar (VM probe paling lambat yang eligible & task bukan pemberatnya)
         for i in np.argsort(-self.L_prior).tolist():  # task terbesar duluan: paling berpengaruh
             for v in vms:
                 if sur.elig[i, v] and i not in self.dasar[v][1]:
                     self.tugas[i] = v
                     break
-        self.dipakai = [v for v in vms if v in self.tugas.values()]
-        F0 = fe.nilai([(self.dasar[v][0].tolist(), p0.tolist()) for v in self.dipakai])
-        self.F0 = dict(zip(self.dipakai, F0))
+        self.F0 = {}
+        self.nilai_dasar([v for v in vms if v in self.tugas.values()])
         self.antre = [i for i, v in self.tugas.items() if math.isfinite(self.F0[v])]  # belum ditimbang
-        self.obs = {}  # task → (selisih fitness teramati, ½ satuan pembulatan gabungan)
+        self.obs = {}  # task → daftar timbangan (kunci jadwal dasar, selisih fitness teramati, ½ satuan pembulatan)
+        self.lebar = {}  # task → setengah lebar selang hasil (relatif), diisi hitung()
 
-    def ukur(self, k: int) -> None:
-        ambil, self.antre = self.antre[:k], self.antre[k:]
+    def nilai_dasar(self, kunci: list) -> None:
+        F0 = self.fe.nilai([(self.dasar[k][0].tolist(), self.p0.tolist()) for k in kunci])
+        self.F0.update(zip(kunci, F0))
+
+    def kirim(self, pasangan: list) -> None:
+        """pasangan = [(task, kunci jadwal dasar)] → probe (task dipindah ke ujung VM probe), 1 FE per task."""
         sols = []
-        for i in ambil:
-            v = self.tugas[i]
-            a = self.dasar[v][0].copy()
+        for i, k in pasangan:
+            a_d, _, v = self.dasar[k]
+            a = a_d.copy()
             a[i] = v
             p = self.p0.copy()
             p[i] = PRIO_AKHIR
@@ -724,37 +845,71 @@ class Penimbang:
         Fp = []
         for k0 in range(0, len(sols), 256):  # batch ≤ 256
             Fp += self.fe.nilai(sols[k0: k0 + 256])
-        for i, f in zip(ambil, Fp):
+        for (i, k), f in zip(pasangan, Fp):
             if math.isfinite(f):
-                f0 = self.F0[self.tugas[i]]
-                self.obs[i] = (f - f0, (satuan_bulat(f) + satuan_bulat(f0)) / 2)
+                self.obs.setdefault(i, []).append((k, f - self.F0[k], (satuan_bulat(f) + satuan_bulat(self.F0[k])) / 2))
+
+    def ukur(self, k: int) -> None:
+        ambil, self.antre = self.antre[:k], self.antre[k:]
+        self.kirim([(i, self.tugas[i]) for i in ambil])
+
+    def ukur_ulang(self, L_skrg: np.ndarray, ambang: float) -> int:
+        """Timbang ulang task dengan selang relatif > ambang memakai jadwal dasar kedua per VM probe."""
+        ulang = [i for i, w in self.lebar.items() if w > ambang]
+        ulang = ulang[: max(0, self.fe.sisa - 2 * len(self.dasar) - 50)]
+        if not ulang:
+            return 0
+        self.sur.L = L_skrg
+        per_vm = {}
+        for i in ulang:
+            per_vm.setdefault(self.dasar[self.tugas[i]][2], []).append(i)
+        kunci_baru = []
+        for v, tasks in per_vm.items():
+            a_d, pemb = jadwal_dasar(self.sur, self.a0, self.p0, v, self.margin, set(tasks))
+            self.dasar[("ulang", v)] = (a_d, set(pemb), v)
+            kunci_baru.append(("ulang", v))
+        self.sur.L = self.L_prior
+        self.nilai_dasar(kunci_baru)
+        self.kirim([(i, ("ulang", self.dasar[self.tugas[i]][2])) for i in ulang
+                    if math.isfinite(self.F0[("ulang", self.dasar[self.tugas[i]][2])])])
+        return len(ulang)
 
     def hitung(self, sapuan: int = 2) -> np.ndarray:
-        """Inversi model, beberapa sapuan (Jacobi: L diperbarui setelah semua task satu sapuan)."""
+        """Inversi model (beberapa sapuan Jacobi: L diperbarui setelah semua task satu sapuan). Tiap timbangan k
+        memberi x_k ± w_k (w = satuan pembulatan / kemiringan selisih terhadap x); beberapa timbangan diiriskan."""
         sur, L, mips = self.sur, self.L_prior.copy(), self.sur.mips
+        dipakai = {k for obs in self.obs.values() for k, _, _ in obs}
         for sw in range(sapuan):
             sur.L = L
-            jd = {v: Jadwal(sur, self.dasar[v][0], self.p0) for v in self.dipakai}
+            jd = {k: Jadwal(sur, self.dasar[k][0], self.p0) for k in dipakai}
             L_baru = L.copy()
-            for i, (d_obs, u) in self.obs.items():
-                v = self.tugas[i]
-                j = jd[v]
-                src = j.assign[i]
-                lu_tanpa = [t for t in j.vm[src] if t != i]
-                lv = j.vm[v] + [i]
-                et_u, et_v = j.etT[src][i], j.etT[v][i]
+            for i, daftar in self.obs.items():
+                hasil = []
+                for k, d_obs, u in daftar:
+                    j, v = jd[k], self.dasar[k][2]
+                    src = j.assign[i]
+                    lu_tanpa = [t for t in j.vm[src] if t != i]
+                    lv = j.vm[v] + [i]
+                    et_u, et_v = j.etT[src][i], j.etT[v][i]
 
-                def selisih(x):
-                    j.etT[src][i], j.etT[v][i] = x / mips[src], x / mips[v]
-                    return j.coba({src: lu_tanpa, v: lv})[0] - j.coba({src: j.vm[src]})[0] - d_obs
+                    def selisih(x):
+                        j.etT[src][i], j.etT[v][i] = x / mips[src], x / mips[v]
+                        return j.coba({src: lu_tanpa, v: lv})[0] - j.coba({src: j.vm[src]})[0] - d_obs
 
-                x = akar_dekat(selisih, self.L_prior[i], u / 50)
-                if sw == sapuan - 1:  # lebar ketidakpastian: satuan pembulatan / kemiringan selisih terhadap x
+                    x = akar_dekat(selisih, self.L_prior[i], u / 50)
                     kem = (selisih(1.01 * x) - selisih(0.99 * x)) / (0.02 * x)
-                    lebar = u / kem if kem > 0 else math.inf
-                    if lebar > 0.25 * x:  # tertimbang kasar → prior Bayes dijepit ke selang ukur
-                        x = min(max(self.L_prior[i], x - lebar), x + lebar)
-                j.etT[src][i], j.etT[v][i] = et_u, et_v
+                    hasil.append((x, u / kem if kem > 0 else math.inf))
+                    j.etT[src][i], j.etT[v][i] = et_u, et_v
+                lo = max(x - w for x, w in hasil)
+                hi = min(x + w for x, w in hasil)
+                if lo <= hi:  # selang beririsan → titik tengah irisan
+                    x, w = (lo + hi) / 2, (hi - lo) / 2
+                else:  # tidak beririsan (galat model) → pakai timbangan tersempit
+                    x, w = min(hasil, key=lambda t: t[1])
+                if sw == sapuan - 1:
+                    self.lebar[i] = w / x
+                    if w > 0.25 * x:  # tertimbang kasar → prior Bayes dijepit ke selang ukur
+                        x = min(max(self.L_prior[i], x - w), x + w)
                 L_baru[i] = max(x, 1.0)
             L = L_baru
         sur.L = self.L_prior
@@ -847,26 +1002,40 @@ def solve(problem, evaluate, rng):
                 log(f"  {nama:<12} surrogate={jd.f:.4f} aktual={f} pelanggaran~{jd.viol:.4f}")
         return sur_b
 
+    def sa_singkat(L_sementara, label):
+        """SA singkat dengan L sementara + nilai snapshot-nya (±13 FE): menaikkan best-so-far SEBELUM checkpoint E
+        berikutnya, ketika fase probe masih akan memakan FE (budget ketat)."""
+        sur1 = pakai_L(L_sementara, label)
+        jd1 = Jadwal(sur1, *heur[min(skor, key=skor.get)], ek)
+        now = time.process_time()
+        _, _, snaps1 = simulated_annealing(jd1, rng, now + KONFIG["porsi_sa1"] * (batas - now), n_snap=8)
+        sols1, viol1 = [], []
+        for _, vm in snaps1:
+            jd1.salin_dari(vm)
+            jd1.poles_mh()
+            sols1.append(jd1.solusi())
+            viol1.append(jd1.viol)
+        fe.nilai(sols1, viol1)
+        log(f"{label}: {len(tm.obs)} task ditimbang, SA singkat → aktual terbaik {fe.best_f}, FE={evaluate.used}")
+
     if KONFIG["probe"]:
         tm = Penimbang(problem, L_hat, *heur[terbaik], fe, KONFIG["margin"])
-        # Checkpoint E pertama ada di 10% budget. Bila semua probe tak muat sebelum itu (budget ketat, 5n), timbang
-        # dulu task terbesar secukupnya, jalankan SA singkat dengan L sementara, dan nilai hasilnya SEBELUM 10%.
+        # Checkpoint E ada di 10/25/50% budget. Di budget ketat (5n) probe tidak muat sebelum 10%: timbang dulu task
+        # terbesar secukupnya, SA singkat dengan L sementara, nilai hasilnya SEBELUM 10%; lalu timbang sisanya.
         sisa10 = int(0.10 * problem.budget) - evaluate.used - 40  # 40 FE: heuristik ulang + snapshot SA singkat
         if len(tm.antre) > sisa10 > 0.1 * problem.n:
             tm.ukur(sisa10)
-            sur1 = pakai_L(tm.hitung(1), "id1")
-            jd = Jadwal(sur1, *heur[min(skor, key=skor.get)], ek)
-            now = time.process_time()
-            _, _, snaps1 = simulated_annealing(jd, rng, now + KONFIG["porsi_sa1"] * (batas - now), n_snap=8)
-            sols1, viol1 = [], []
-            for _, vm in snaps1:
-                jd.salin_dari(vm)
-                sols1.append(jd.solusi())
-                viol1.append(jd.viol)
-            fe.nilai(sols1, viol1)
-            log(f"P1: {len(tm.obs)} task ditimbang, SA singkat → aktual terbaik {fe.best_f}, FE={evaluate.used}")
+            sa_singkat(tm.hitung(1), "id1")
         tm.ukur(len(tm.antre))
         L_id = tm.hitung(KONFIG["sapuan"])
+        if KONFIG["ulang"]:  # timbang ulang task yang selangnya masih lebar (dasar kedua, irisan selang)
+            calon = sum(w > KONFIG["ulang"] for w in tm.lebar.values())
+            if evaluate.used + calon + 60 > 0.25 * problem.budget:
+                sa_singkat(L_id, "id2")  # timbang ulang akan melewati checkpoint 25% → amankan best-so-far dulu
+            k_ulang = tm.ukur_ulang(L_id, KONFIG["ulang"])
+            if k_ulang:
+                L_id = tm.hitung(KONFIG["sapuan"])
+            log(f"P-ulang: {k_ulang} task ditimbang ulang, FE={evaluate.used}")
         log(f"P: {len(tm.obs)} task ditimbang, ΣL_id/ΣL̂={L_id.sum() / L_hat.sum():.3f}, FE={evaluate.used}, "
             f"cpu={time.process_time() - t0:.2f}s, wall={time.monotonic() - T_MULAI_WALL:.1f}s")
         sur = pakai_L(L_id, "id")
@@ -889,6 +1058,8 @@ def solve(problem, evaluate, rng):
     sols, viol = [], []
     for _, vm in snaps:
         jd.salin_dari(vm)
+        if KONFIG["p_mh"]:
+            jd.poles_mh()  # urutan Moore-Hodgson per VM bila memperbaiki objektif (gratis, tanpa FE)
         sols.append(jd.solusi())
         viol.append(jd.viol)
     fits = fe.nilai(sols, viol)

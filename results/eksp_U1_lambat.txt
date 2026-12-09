@@ -1,0 +1,31 @@
+9 run baru (1 solver × 3 instance × 3 seed, sisanya dari cache), paralel=1
+[1/9] kalibra_v6_ulang     P-G-N seed=1  OK   F=1.1003  FE=5913/12000  41.1s  (46s total)
+[2/9] kalibra_v6_ulang     P-G-N seed=2  OK   F=1.1003  FE=6237/12000  41.2s  (90s total)
+[3/9] kalibra_v6_ulang     P-G-N seed=3  OK   F=1.1024  FE=6382/12000  41.1s  (134s total)
+[4/9] kalibra_v6_ulang     P-R-N seed=1  OK   F=0.8885  FE=8282/16000  65.8s  (205s total)
+[5/9] kalibra_v6_ulang     P-R-N seed=2  OK   F=0.8881  FE=8120/16000  65.8s  (276s total)
+[6/9] kalibra_v6_ulang     P-R-N seed=3  OK   F=0.8892  FE=7924/16000  65.8s  (348s total)
+[7/9] kalibra_v6_ulang     P-S-N seed=1  OK   F=1.4426  FE=6573/12000  41.2s  (389s total)
+[8/9] kalibra_v6_ulang     P-S-N seed=2  OK   F=1.4504  FE=6760/12000  41.1s  (432s total)
+[9/9] kalibra_v6_ulang     P-S-N seed=3  OK   F=1.4488  FE=6648/12000  41.2s  (475s total)
+
+(disimpan: /home/khosy/playground/soka/fp-soka/results/summary.txt, /home/khosy/playground/soka/fp-soka/results/runs.csv, /home/khosy/playground/soka/fp-soka/results/cache.jsonl)
+====================================================================================================
+RINGKASAN (perkiraan dari public instance; nilai graded memakai 9 hidden instance)
+====================================================================================================
+solver                 Nilai Huruf      Q      S      E      K   lengkap  catatan
+kalibra_v6_ulang          95     A   97.6  100.0   97.1   79.3   3/3      
+
+QUALITY (Q) per instance  [random 10 · heuristic 50 · GA 80 · BKS 100]
+solver                    P-G-N    P-R-N    P-S-N
+kalibra_v6_ulang           98.6     98.1     96.0
+
+COMPLIANCE (K) per instance  [random 0 · heuristic 50 · paling patuh 100]
+solver                    P-G-N    P-R-N    P-S-N
+kalibra_v6_ulang           79.8     83.6     74.6
+
+DETAIL per sel: fitness median | Q | S | E (Q@10/25/50%) | K | FE terpakai | task telat | wall max | status
+-- kalibra_v6_ulang
+   P-G-N   F=1.1      Q= 98.6 S=100.0 E= 98.2 (98/99/99) K= 79.8 FE= 52.0% telat=34   wall= 41.2s seed=3 
+   P-R-N   F=0.8885   Q= 98.1 S=100.0 E= 96.9 (95/98/98) K= 83.6 FE= 50.7% telat=56   wall= 65.8s seed=3 
+   P-S-N   F=1.449    Q= 96.0 S=100.0 E= 96.3 (96/96/96) K= 74.6 FE= 55.4% telat=31   wall= 41.2s seed=3 

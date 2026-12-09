@@ -1,0 +1,43 @@
+18 run baru (1 solver × 6 instance × 3 seed, sisanya dari cache), paralel=1
+[1/18] kalibra_diag_true    P-G-T seed=1  OK   F=1.0701  FE=1500/1500  10.4s  (10s total)
+[2/18] kalibra_diag_true    P-G-T seed=2  OK   F=1.0725  FE=1500/1500  10.4s  (21s total)
+[3/18] kalibra_diag_true    P-G-T seed=3  OK   F=1.0705  FE=1500/1500  10.6s  (34s total)
+[4/18] kalibra_diag_true    P-G-N seed=1  OK   F=1.0995  FE=8328/12000  41.1s  (78s total)
+[5/18] kalibra_diag_true    P-G-N seed=2  OK   F=1.1005  FE=8486/12000  41.1s  (121s total)
+[6/18] kalibra_diag_true    P-G-N seed=3  OK   F=1.0985  FE=8350/12000  41.1s  (165s total)
+[7/18] kalibra_diag_true    P-R-T seed=1  OK   F=1.3997  FE=2500/2500  24.8s  (192s total)
+[8/18] kalibra_diag_true    P-R-T seed=2  OK   F=1.3992  FE=2500/2500  22.6s  (217s total)
+[9/18] kalibra_diag_true    P-R-T seed=3  OK   F=1.3988  FE=2500/2500  23.9s  (240s total)
+[10/18] kalibra_diag_true    P-R-N seed=1  OK   F=0.8846  FE=8875/16000  65.9s  (311s total)
+[11/18] kalibra_diag_true    P-R-N seed=2  OK   F=0.8835  FE=9734/16000  65.8s  (381s total)
+[12/18] kalibra_diag_true    P-R-N seed=3  OK   F=0.8825  FE=10202/16000  65.8s  (452s total)
+[13/18] kalibra_diag_true    P-S-T seed=1  OK   F=1.432  FE=1500/1500  10.8s  (466s total)
+[14/18] kalibra_diag_true    P-S-T seed=2  OK   F=1.4334  FE=1500/1500  10.3s  (476s total)
+[15/18] kalibra_diag_true    P-S-T seed=3  OK   F=1.4328  FE=1500/1500  10.3s  (487s total)
+[16/18] kalibra_diag_true    P-S-N seed=1  OK   F=1.4463  FE=8565/12000  41.1s  (533s total)
+[17/18] kalibra_diag_true    P-S-N seed=2  OK   F=1.44  FE=9392/12000  41.2s  (577s total)
+[18/18] kalibra_diag_true    P-S-N seed=3  OK   F=1.4449  FE=8525/12000  41.1s  (620s total)
+
+(disimpan: /home/khosy/playground/soka/fp-soka/results/summary.txt, /home/khosy/playground/soka/fp-soka/results/runs.csv, /home/khosy/playground/soka/fp-soka/results/cache.jsonl)
+====================================================================================================
+RINGKASAN (perkiraan dari public instance; nilai graded memakai 9 hidden instance)
+====================================================================================================
+solver                 Nilai Huruf      Q      S      E      K   lengkap  catatan
+kalibra_diag_true         96     A   99.0  100.0   96.6   80.9   6/6      
+
+QUALITY (Q) per instance  [random 10 · heuristic 50 · GA 80 · BKS 100]
+solver                    P-G-T    P-G-N    P-R-T    P-R-N    P-S-T    P-S-N
+kalibra_diag_true          99.7     98.8    100.0     99.3     99.3     96.9
+
+COMPLIANCE (K) per instance  [random 0 · heuristic 50 · paling patuh 100]
+solver                    P-G-T    P-G-N    P-R-T    P-R-N    P-S-T    P-S-N
+kalibra_diag_true          83.1     82.9     72.5     84.8     85.6     76.5
+
+DETAIL per sel: fitness median | Q | S | E (Q@10/25/50%) | K | FE terpakai | task telat | wall max | status
+-- kalibra_diag_true
+   P-G-T   F=1.07     Q= 99.7 S=100.0 E= 89.0 (68/100/100) K= 83.1 FE=100.0% telat=11   wall= 10.6s seed=3 
+   P-G-N   F=1.099    Q= 98.8 S=100.0 E= 98.9 (99/99/99) K= 82.9 FE= 69.6% telat=31   wall= 41.1s seed=3 
+   P-R-T   F=1.399    Q=100.0 S=100.0 E= 98.6 (96/100/100) K= 72.5 FE=100.0% telat=28   wall= 24.8s seed=3 
+   P-R-N   F=0.8835   Q= 99.3 S=100.0 E= 99.1 (99/99/99) K= 84.8 FE= 60.8% telat=53   wall= 65.9s seed=3 
+   P-S-T   F=1.433    Q= 99.3 S=100.0 E= 96.7 (93/99/99) K= 85.6 FE=100.0% telat=22   wall= 10.8s seed=3 
+   P-S-N   F=1.445    Q= 96.9 S=100.0 E= 97.1 (97/97/97) K= 76.5 FE= 71.4% telat=29   wall= 41.2s seed=3 

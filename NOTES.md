@@ -280,3 +280,45 @@ Q per instance v5a: P-G-T 97,6 · P-G-N 96,5 · P-R-T 100 · P-R-N 95,5 · P-S-T
 **Kelemahan tersisa:** (1) E di instance KETAT: Q@10% = 50 karena checkpoint 10% (0,5n FE) jatuh di tengah fase
 probe (best-so-far masih heuristik) → E ±82. (2) K ±77 tak berubah. P-R-T sudah Q=100 (fitness ≤ BKS) — di sana
 fitness lebih baik tak menambah Q, jadi bobot kepatuhan bisa dinaikkan "gratis".
+
+## 2026-12-06 · v5b: probe dua tahap (perbaikan E) & eksp K2
+**Perbaikan E:** di budget ketat checkpoint 10% (0,5n FE) jatuh di tengah fase probe. Kelas `Penimbang` memecah
+identifikasi: timbang dulu task terbesar sebanyak yang muat sebelum 10% (sisa FE − 40), inversi 1 sapuan, SA singkat
+(`porsi_sa1` = 8% CPU), nilai 9 snapshot → baru timbang sisanya. Q@10%: P-R-T 50 → 96, P-S-T 50 → 92, P-G-T 52 → 65.
+**K2** (bobot tambahan pelanggaran, 6 instance × 3 seed):
+
+| Varian | Nilai | Q | S | E | K |
+|---|---|---|---|---|---|
+| v5a (probe satu tahap, 0,15) | 93 | 97,4 | 100 | 89,2 | 77,4 |
+| **v5b, ekstra 0,15** | **94** | 97,3 | 100 | **94,9** | 78,3 |
+| v5b, ekstra 0,3 | 94 | 97,1 | 100 | 94,6 | 79,1 |
+| v5b, ekstra 0,6 | 92 | 94,0 | 100 | 91,9 | 78,3 |
+
+0,3 hanya menambah K +0,8 dengan Q −0,2 (setara); 0,6 merusak Q P-R-N (95 → 76). K P-R-T tidak naik walau bobot
+dinaikkan → kepatuhan di sana dibatasi hal lain, bukan bobot. **Keputusan:** tetap `ekstra_sla = 0,15` (v5b = graded #2).
+
+## Graded #2 (v5b) · Submission #222
+**95 (A)** — Q 97,5 · S 100 · E 96,5 · K 77,7 (graded #1 v4: 82). 27/27 run OK, CloudSim match semua.
+Q per instance: H-G1 95,3 · H-G2 97,2 · H-G3 94,5 · H-R1 100 · H-R2 96,8 · H-R3 100 · H-S1 95,2 · H-S2 99,5 · H-S3 98,5.
+Terlemah: K di H-G3 (68,0), H-R1 (71,9), H-S2 (71,8). Perkiraan lokal (94) tepat.
+
+## 2026-12-09 · v6: urutan minim-telat, timbang ulang, porsi SA (eksp M1, diag, T1, U1, V6d)
+Leaderboard 9 Des: top-10 Q 98,8–99,9; kita (graded #2) Q 97,5. Semua eksperimen 6 instance × 3 seed (lokal), plus
+instance normal dengan `--fe-lambat 4`.
+- **M1 Moore-Hodgson** (`Jadwal.urut_mh`, algoritma klasik 1968: urutan per VM 1-PE yang meminimalkan JUMLAH task
+  telat; langkah SA URUT-MH 5% + pemoles snapshot): Q 97,3 → 97,7, nilai 94 → 95.
+- **M1 porsi SA normal** (lambat×4): 0,35 → 0,6 = Q 96,6 → 97,3. Setelah identifikasi surrogate akurat, LS-FE (FE
+  mahal di wall time) kalah berharga dibanding SA.
+- **T1 PINDAH-TELAT** (ide sendiri, `usul_telat`: task telat → VM tempat ia tepat waktu di posisi EDD): Q 97,6 sendiri,
+  97,4 digabung MH → tidak dipakai (`p_telat = 0`, kode tetap ada untuk laporan).
+- **Diagnosis** (curang, panjang AKTUAL dari oracle, hanya lokal): Q 99,0 → pembatas utama = ketelitian identifikasi
+  (P-R-N 95,5 → 99,3; P-G-T 97,8 → 99,7). P-R-N: task RAM besar ditimbang di VM 2-PE, galat 15% — task probe masuk ke
+  PE yang paling cepat kosong; bila beban PE timpang sebesar g, task < g hanya mengisi celah (tak tertimbang).
+- **U1 timbang ulang** (ide sendiri): (a) jadwal dasar VM multi-PE diberi task pengisi sampai beban PE seimbang;
+  (b) task dengan setengah-lebar selang > 0,5% ditimbang LAGI dengan jadwal dasar kedua (dibangun dari L hasil
+  identifikasi); selang kedua timbangan diiriskan. Galat berbobot offline: P-R-N 0,042 → 0,017; P-G-T 0,016 → 0,007.
+  Biaya ±0,5–1n FE. Q 97,7 → 98,2. Efek samping: di budget ketat checkpoint 25% jatuh di tengah timbang ulang →
+  SA singkat (`sa_singkat`) sebelum timbang ulang bila akan melewati 25%.
+- **V6d = gabungan** (MH, ulang 0,005, porsi_sa_n 0,6): **Q 98,4 · S 100 · E 96,1 · K 78,9 → nilai mentah ±95,3**
+  (v5b ±94,4). Lambat×4: Q 98,0 · E 97,4. Tanpa TLE; wall maks 65,7 s (P-R-N, batas 80).
+**Keputusan:** v6 = KONFIG V6d → kandidat graded #3.

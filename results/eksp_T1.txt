@@ -1,0 +1,71 @@
+36 run baru (2 solver × 6 instance × 3 seed, sisanya dari cache), paralel=1
+[1/36] kalibra_v6_mh_telat  P-G-T seed=1  OK   F=1.0843  FE=1500/1500  10.5s  (11s total)
+[2/36] kalibra_v6_mh_telat  P-G-T seed=2  OK   F=1.0801  FE=1500/1500  10.4s  (21s total)
+[3/36] kalibra_v6_mh_telat  P-G-T seed=3  OK   F=1.0865  FE=1500/1500  10.7s  (32s total)
+[4/36] kalibra_v6_mh_telat  P-G-N seed=1  OK   F=1.1065  FE=8606/12000  41.1s  (78s total)
+[5/36] kalibra_v6_mh_telat  P-G-N seed=2  OK   F=1.1035  FE=8520/12000  41.1s  (122s total)
+[6/36] kalibra_v6_mh_telat  P-G-N seed=3  OK   F=1.1052  FE=6904/12000  41.2s  (165s total)
+[7/36] kalibra_v6_mh_telat  P-R-T seed=1  OK   F=1.4015  FE=2500/2500  22.3s  (190s total)
+[8/36] kalibra_v6_mh_telat  P-R-T seed=2  OK   F=1.4019  FE=2500/2500  23.0s  (215s total)
+[9/36] kalibra_v6_mh_telat  P-R-T seed=3  OK   F=1.4012  FE=2500/2500  22.7s  (237s total)
+[10/36] kalibra_v6_mh_telat  P-R-N seed=1  OK   F=0.9006  FE=9180/16000  65.8s  (308s total)
+[11/36] kalibra_v6_mh_telat  P-R-N seed=2  OK   F=0.8982  FE=9600/16000  65.7s  (379s total)
+[12/36] kalibra_v6_mh_telat  P-R-N seed=3  OK   F=0.9004  FE=10206/16000  65.7s  (450s total)
+[13/36] kalibra_v6_mh_telat  P-S-T seed=1  OK   F=1.4365  FE=1500/1500  10.9s  (463s total)
+[14/36] kalibra_v6_mh_telat  P-S-T seed=2  OK   F=1.4335  FE=1500/1500  10.5s  (474s total)
+[15/36] kalibra_v6_mh_telat  P-S-T seed=3  OK   F=1.4382  FE=1500/1500  10.7s  (485s total)
+[16/36] kalibra_v6_mh_telat  P-S-N seed=1  OK   F=1.4488  FE=9354/12000  41.1s  (531s total)
+[17/36] kalibra_v6_mh_telat  P-S-N seed=2  OK   F=1.4464  FE=8498/12000  41.1s  (574s total)
+[18/36] kalibra_v6_mh_telat  P-S-N seed=3  OK   F=1.4434  FE=9425/12000  41.1s  (618s total)
+[19/36] kalibra_v6_telat     P-G-T seed=1  OK   F=1.0841  FE=1500/1500  10.2s  (628s total)
+[20/36] kalibra_v6_telat     P-G-T seed=2  OK   F=1.0834  FE=1500/1500  10.2s  (641s total)
+[21/36] kalibra_v6_telat     P-G-T seed=3  OK   F=1.0784  FE=1500/1500  10.3s  (651s total)
+[22/36] kalibra_v6_telat     P-G-N seed=1  OK   F=1.1033  FE=9165/12000  41.1s  (695s total)
+[23/36] kalibra_v6_telat     P-G-N seed=2  OK   F=1.1065  FE=9335/12000  41.1s  (741s total)
+[24/36] kalibra_v6_telat     P-G-N seed=3  OK   F=1.1045  FE=9376/12000  41.1s  (784s total)
+[25/36] kalibra_v6_telat     P-R-T seed=1  OK   F=1.404  FE=2500/2500  20.1s  (807s total)
+[26/36] kalibra_v6_telat     P-R-T seed=2  OK   F=1.4021  FE=2500/2500  20.1s  (827s total)
+[27/36] kalibra_v6_telat     P-R-T seed=3  OK   F=1.4023  FE=2500/2500  20.0s  (850s total)
+[28/36] kalibra_v6_telat     P-R-N seed=1  OK   F=0.8973  FE=11420/16000  65.7s  (920s total)
+[29/36] kalibra_v6_telat     P-R-N seed=2  OK   F=0.8992  FE=11590/16000  65.7s  (991s total)
+[30/36] kalibra_v6_telat     P-R-N seed=3  OK   F=0.8977  FE=11354/16000  65.7s  (1059s total)
+[31/36] kalibra_v6_telat     P-S-T seed=1  OK   F=1.437  FE=1500/1500  10.1s  (1073s total)
+[32/36] kalibra_v6_telat     P-S-T seed=2  OK   F=1.4352  FE=1500/1500  10.4s  (1083s total)
+[33/36] kalibra_v6_telat     P-S-T seed=3  OK   F=1.4355  FE=1500/1500  10.2s  (1094s total)
+[34/36] kalibra_v6_telat     P-S-N seed=1  OK   F=1.4474  FE=9542/12000  41.1s  (1137s total)
+[35/36] kalibra_v6_telat     P-S-N seed=2  OK   F=1.4385  FE=9264/12000  41.1s  (1181s total)
+[36/36] kalibra_v6_telat     P-S-N seed=3  OK   F=1.446  FE=9552/12000  41.1s  (1227s total)
+
+(disimpan: /home/khosy/playground/soka/fp-soka/results/summary.txt, /home/khosy/playground/soka/fp-soka/results/runs.csv, /home/khosy/playground/soka/fp-soka/results/cache.jsonl)
+====================================================================================================
+RINGKASAN (perkiraan dari public instance; nilai graded memakai 9 hidden instance)
+====================================================================================================
+solver                 Nilai Huruf      Q      S      E      K   lengkap  catatan
+kalibra_v6_telat          95     A   97.6  100.0   95.3   77.9   6/6      
+kalibra_v6_mh_telat       94     A   97.4  100.0   95.1   78.0   6/6      
+
+QUALITY (Q) per instance  [random 10 · heuristic 50 · GA 80 · BKS 100]
+solver                    P-G-T    P-G-N    P-R-T    P-R-N    P-S-T    P-S-N
+kalibra_v6_mh_telat        96.7     97.3    100.0     95.2     98.5     96.6
+kalibra_v6_telat           96.9     97.4    100.0     95.8     98.7     96.7
+
+COMPLIANCE (K) per instance  [random 0 · heuristic 50 · paling patuh 100]
+solver                    P-G-T    P-G-N    P-R-T    P-R-N    P-S-T    P-S-N
+kalibra_v6_mh_telat        77.9     77.7     72.2     80.8     85.1     74.4
+kalibra_v6_telat           76.2     78.7     72.1     82.2     83.9     74.3
+
+DETAIL per sel: fitness median | Q | S | E (Q@10/25/50%) | K | FE terpakai | task telat | wall max | status
+-- kalibra_v6_mh_telat
+   P-G-T   F=1.084    Q= 96.7 S=100.0 E= 86.4 (64/96/96) K= 77.9 FE=100.0% telat=14   wall= 10.7s seed=3 
+   P-G-N   F=1.105    Q= 97.3 S=100.0 E= 97.3 (97/97/97) K= 77.7 FE= 71.0% telat=38   wall= 41.2s seed=3 
+   P-R-T   F=1.401    Q=100.0 S=100.0 E= 98.3 (95/100/100) K= 72.2 FE=100.0% telat=29   wall= 23.0s seed=3 
+   P-R-N   F=0.9004   Q= 95.2 S=100.0 E= 95.0 (95/95/95) K= 80.8 FE= 60.0% telat=60   wall= 65.8s seed=3 
+   P-S-T   F=1.436    Q= 98.5 S=100.0 E= 97.2 (95/98/99) K= 85.1 FE=100.0% telat=22   wall= 10.9s seed=3 
+   P-S-N   F=1.446    Q= 96.6 S=100.0 E= 96.4 (96/96/96) K= 74.4 FE= 78.0% telat=28   wall= 41.1s seed=3 
+-- kalibra_v6_telat
+   P-G-T   F=1.083    Q= 96.9 S=100.0 E= 86.2 (64/96/97) K= 76.2 FE=100.0% telat=17   wall= 10.3s seed=3 
+   P-G-N   F=1.104    Q= 97.4 S=100.0 E= 97.4 (97/97/98) K= 78.7 FE= 77.8% telat=38   wall= 41.1s seed=3 
+   P-R-T   F=1.402    Q=100.0 S=100.0 E= 98.1 (95/100/100) K= 72.1 FE=100.0% telat=28   wall= 20.1s seed=3 
+   P-R-N   F=0.8977   Q= 95.8 S=100.0 E= 95.3 (95/95/96) K= 82.2 FE= 71.4% telat=56   wall= 65.7s seed=3 
+   P-S-T   F=1.435    Q= 98.7 S=100.0 E= 97.5 (96/98/99) K= 83.9 FE=100.0% telat=24   wall= 10.4s seed=3 
+   P-S-N   F=1.446    Q= 96.7 S=100.0 E= 97.1 (97/97/97) K= 74.3 FE= 79.5% telat=31   wall= 41.1s seed=3 
