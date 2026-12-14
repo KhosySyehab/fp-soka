@@ -322,3 +322,21 @@ instance normal dengan `--fe-lambat 4`.
 - **V6d = gabungan** (MH, ulang 0,005, porsi_sa_n 0,6): **Q 98,4 · S 100 · E 96,1 · K 78,9 → nilai mentah ±95,3**
   (v5b ±94,4). Lambat×4: Q 98,0 · E 97,4. Tanpa TLE; wall maks 65,7 s (P-R-N, batas 80).
 **Keputusan:** v6 = KONFIG V6d → kandidat graded #3.
+
+## Graded #3 (v6) · Submission #446 — 90 (A), TURUN dari 95
+Q 92,4 · S 100 · E 92,5 · K 74,2. 27/27 OK, CloudSim match. Delapan instance setara/lebih baik dari #222
+(H-G1 95,3 → 96,6; H-S1 95,2 → 96,8; H-S3 98,5 → 99,2; H-R3 100 → 99,4), tetapi **H-G3 (GoCJ n=1000) runtuh: Q 50**.
+Ketiga seed mengembalikan jadwal yang sama, F = 1,2711 = anchor heuristik (Max-Min+EDD dengan est), padahal best-so-far
+harness di checkpoint 25% = 1,21–1,23. Jadi ada DUA masalah:
+1. **Pemilihan akhir memakai skor** = fitness + 0,15·pelanggaran PERKIRAAN surrogate. Pelanggaran solusi hasil SA
+   diperkirakan terlalu besar (dugaan: penalty cost/deadline global yang salah diprediksi) → yang dipilih heuristik
+   dengan fitness aktual JAUH lebih buruk. Perbaikan yang semestinya: skor hanya memilih di antara solusi dengan
+   fitness ≤ fitness terbaik + δ kecil.
+2. **Hasil SA sendiri buruk** (terbaik 1,21; graded #2 di instance yang sama 1,11) → identifikasi di H-G3 diduga gagal.
+   Tidak bisa direproduksi lokal: instance tiruan n=1000 m=64 (`tools/make_big.py`, gabungan P-G-N+P-G-T+P-R-N),
+   dengan dan tanpa MIPS aktual ±10%, v6 tetap normal (1,104 / 1,173) dan ≥ v5b. Dugaan: hidden H-G3 memakai
+   constraint (cost_max/deadline_s) dan/atau MIPS aktual berbeda; probe mengukur L·mips_nom(v)/mips_akt(v), sehingga
+   skala L salah → perkiraan biaya/penalty salah. Pengaman yang belum dibuat: cek akurasi model hasil identifikasi
+   terhadap FE yang sudah ada (heuristik/snapshot) dan kembali ke model Bayes bila lebih buruk; kalibrasi skala global.
+**Pelajaran:** perubahan yang menang di 6 public instance (+0,9) bisa kalah di hidden; satu instance runtuh (−4,5 nilai
+rata-rata) menghapus semua kenaikan. Pilihan final: **#222 (v5b, 95)**.
